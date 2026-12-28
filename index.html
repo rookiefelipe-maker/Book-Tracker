@@ -63,7 +63,7 @@ dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:12px;padding:1
 .em{text-align:center;padding:36px 12px}
 .gr{display:flex;align-items:flex-start;border-bottom:1px solid var(--ln)}.go{flex:1;min-width:0;text-align:left;border:0;border-radius:0;background:none;padding:12px 0}.go>*{display:block;width:100%}.go progress,.sx progress{accent-color:var(--ac);height:6px;margin:8px 0}
 .kb{position:relative}.kb summary{list-style:none;cursor:pointer;padding:12px;font-size:20px}.kb summary::-webkit-details-marker{display:none}.kb>div{position:absolute;right:0;z-index:5;background:var(--bg);border:1px solid var(--ln);border-radius:10px;display:grid;min-width:120px}.kb>div button{border:0;text-align:left}
-.gf label{display:block;margin:10px 0}.gf select,.gf input{width:100%}.gf .ck input{width:auto}
+.gf label{display:block;margin:10px 0}.gf select,.gf input{width:100%}.gf .ck{display:flex;align-items:center;gap:8px}.gf .ck input{width:auto;margin:0}.gf .tm{margin:0}
 .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:18px 6px}.mg button{background:none;border:0;padding:0;min-width:0;font-size:12px;line-height:1.3}.mg span,.mg b{display:block}.mg .md{width:100%;max-width:92px;height:auto;aspect-ratio:100/118}.no .md{filter:grayscale(1);opacity:.35}.mbig{text-align:center}.mbig .md{width:150px;height:177px}
 #prc.still,#prc.still *,#prc.still .prst:before{animation:none!important}
 #gc{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:hidden auto;text-align:center;color:#fff;background:radial-gradient(circle at 50% 30%,var(--bg),#07080b 75%)}
@@ -236,10 +236,10 @@ if(b.start&&b.end&&b.end<b.start){btn.disabled=false;return alert(L('La fecha de
 if(S.books.some(x=>x.id!==b.id&&key(x)===key(b))&&!confirm(L('Ya tienes un libro igual. ¿Guardarlo de todos modos?','You already have this book. Save it anyway?'))){btn.disabled=false;return}
 if(b.end){if(b.end!==old?.end){b.status='terminado';b.mp={date:b.end,pct:100,at:Date.now()}}}else if(old?.end&&b.status==='terminado'){b.status='leyendo';b.mp=null}else if(b.start&&b.status==='pendiente')b.status='leyendo';
 if(old)Object.assign(old,b);else S.books.push(b);commit(b.id)}
-else{const b=book(f.dataset.id),val=num(v.val),page=v.unit==='page';if(v.pages)b.pages=num(v.pages);
-if(page&&!b.pages)return alert(L('Indica el total de páginas.','Enter the total number of pages.'));
-if(val>(page?b.pages:100))return alert(L('El valor supera el total.','The value is higher than the total.'));
-const pct=page?Math.round(val/b.pages*100):val;
+else{const b=book(f.dataset.id),val=num(v.val),page=v.unit==='page';const pages=v.pages?num(v.pages):b.pages;
+if(page&&!pages)return alert(L('Indica el total de páginas.','Enter the total number of pages.'));
+if(val>(page?pages:100))return alert(L('El valor supera el total.','The value is higher than the total.'));
+b.pages=pages;const pct=page?Math.round(val/b.pages*100):val;
 if(f.dataset.form==='session'){let s=S.sessions.find(x=>x.id===f.dataset.s);if(!s)S.sessions.push(s={id:uid(),bookId:b.id,at:Date.now(),base:prBase(b)});Object.assign(s,{date:v.date,min:num(v.min,1440),page:page?val:null,pct});if(f.dataset.to){s.from=b.live;s.to=+f.dataset.to;b.live=0}sync(b,v.date)}else{b.mp={date:today(),pct,at:Date.now()};sync(b,today())}
 commit(b.id)}});
 $('#find').onclick=()=>{act.tab('lib');q.focus()};
@@ -307,12 +307,12 @@ function prParty(w,replay){if(S.settings.sound!==false)prBeep();if(!replay&&S.se
 /* ── Metas ── */
 const GM={books:L2=>['Libros terminados','Books finished'],pages:L2=>['Páginas leídas','Pages read'],time:L2=>['Minutos de lectura','Reading minutes'],days:L2=>['Días de lectura','Reading days'],sessions:L2=>['Sesiones','Sessions']};
 const gKey=g=>(g.m==='days'?'streak':g.m)+'.'+g.p;
-const gName=g=>L(...GM[g.m]())+L(' por ',' per ')+L(...PRP[g.p])+(g.rec?' ↻':'');
+const gName=g=>gDesc(g)+(g.rec?' ↻':'');
 const gVal=(m,v)=>m==='time'?dur(v):v;
 const finBooks=()=>S.books.filter(b=>b.status==='terminado'&&b.end);
-function gByPeriod(g){const r=new Map,add=(d,v,u)=>{if(d<g.from&&prPer(d,g.p)!==prPer(g.from,g.p))return;const k=prPer(d,g.p),o=r.get(k)||{v:0,d,u:new Set};if(u){o.u.add(d);o.v=o.u.size}else o.v+=v;if(d>o.d)o.d=d;r.set(k,o)};
+function gByPeriod(g){const r=new Map,add=(d,v,u)=>{if(g.legacy?prPer(d,g.p)<prPer(g.legacy,g.p):d<g.from)return;const k=prPer(d,g.p),o=r.get(k)||{v:0,d,u:new Set};if(u){o.u.add(d);o.v=o.u.size}else o.v+=v;if(d>o.d)o.d=d;r.set(k,o)};
  if(g.m==='books')finBooks().forEach(b=>add(b.end,1));else prEv.forEach(e=>add(e.s.date,g.m==='pages'?e.pages:g.m==='time'?e.s.min:1,g.m==='days'));
- if(!g.rec)for(const k of r.keys())if(k!==prPer(g.from,g.p))r.delete(k);return r}
+ if(!g.rec)for(const k of r.keys())if(k!==prPer(g.legacy||g.from,g.p))r.delete(k);return r}
 function gUpdate(quiet){const won=[];for(const g of S.goals??=[]){g.done={};g.seen??={};for(const[k,o]of gByPeriod(g))if(o.v>=g.t){g.done[k]={v:o.v,d:o.d};if(!g.seen[k]){g.seen[k]=1;if(!quiet&&k===prPer(today(),g.p))won.push({g,v:o.v})}}}return won}
 
 /* ── Estadísticas ── */
@@ -369,33 +369,16 @@ function vGoals(){const a=S.goals||[],on=a.filter(g=>!gInfo(g).closed),off=a.fil
  return`<div class="sh"><h3>${L('Metas','Goals')}</h3><button class="p" data-a="gform" data-id="">+ ${L('Nueva meta','New goal')}</button></div>${a.length?`<h4>${L('Activas','Active')}</h4>${on.map(gRow).join('')||'<p class="mu">–</p>'}${off.length?`<h4>${L('Completadas y finalizadas','Completed and ended')}</h4>${off.map(gRow).join('')}`:''}`:empty(L('Sin metas todavía','No goals yet'),L('Crea una meta diaria, semanal, mensual o anual.','Create a daily, weekly, monthly or yearly goal.'))}`}
 
 const DESC={pages:['Más páginas leídas','Most pages read'],time:['Más tiempo de lectura','Most reading time'],books:['Más libros terminados','Most books finished'],sessions:['Más sesiones completadas','Most sessions completed'],streak:['Más días seguidos leyendo','Most days read in a row'],longs:['Tu sesión más larga','Your longest session'],longb:['El libro más largo que terminaste','Longest book you finished']};
-function medals(){const r=S.records?.list||prCompute(),out=PRM.map(k=>{const[c,p]=k.split('.'),l=r[k],x=l.at(-1);return{id:k,k,cat:L(...PRC[c].slice(0,2)),name:prName(k),desc:L(...DESC[c])+(p?L(p==='w'?' en una ':' en un ',' in a ')+L(...PRP[p]):''),l,fmt:v=>prVal(k,v)}});
- for(const g of S.goals||[])out.push({id:g.id,g,col:gColor(g),k:gKey(g),cat:L('Metas','Goals'),name:gName(g),desc:L('Meta: ','Goal: ')+gVal(g.m,g.t),l:Object.values(g.done||{}).sort((a,b)=>a.d.localeCompare(b.d)),fmt:v=>gVal(g.m,v)});return out}
-function vMedals(){const all=medals().filter(x=>mf==='all'||(mf==='got')===!!x.l.length),cats=[...new Set(all.map(x=>x.cat))];
- return tabsU('mfil',[['all',L('Todas','All')],['got',L('Obtenidas','Earned')],['no',L('Pendientes','Locked')]],mf).replace('class="ut"','class="ut sm"')+(cats.map(c=>`<h4>${c}</h4><div class="mg">${all.filter(x=>x.cat===c).map(x=>`<button data-a="medal" data-id="${x.id}" class="${x.l.length?'':'no'}">${prMedal(x.k,++prn,x.col)}<span>${x.name}</span><b>${x.l.length?x.fmt(x.l.at(-1).v):'–'}</b></button>`).join('')}</div>`).join('')||empty(L('Nada por aquí','Nothing here'),L('Cambia el filtro o registra una sesión.','Change the filter or log a session.')))}
-function mView(id){const x=medals().find(y=>y.id===id),c=x.l.at(-1),p=x.l.at(-2);
- show(`<div class="mbig ${c?'':'no'}">${prMedal(x.k,++prn,x.col)}<h2>${x.name}</h2><p class="mu">${x.desc}</p></div>${c?rows([[L('Récord actual','Current record'),x.fmt(c.v)],[L('Récord anterior','Previous record'),p?x.fmt(p.v):'–'],[L('Obtenida el','Earned on'),prDate(c.d)],...(c.n?[[L('Libro','Book'),h(c.n)]]:[])])+(p?`<h4>${L('Marcas anteriores','Earlier marks')}</h4>${rows(x.l.slice(0,-1).reverse().map(o=>[prDate(o.d),x.fmt(o.v)]))}`:'')+`<button class="p" data-a="replay" data-id="${x.id}">▶ ${L('Repetir animación','Replay animation')}</button>${x.g&&x.l.length>1?`<h4>${L('Recompensas','Rewards')}</h4><div class="aw">${Object.entries(x.g.done).sort().reverse().map(([k,o])=>`<button data-a="replay" data-id="${x.id}|${k}">${prMedal(x.k,++prn,gColor(x.g,k))}${prDate(o.d)}</button>`).join('')}</div>`:''}`:'<p class="mu mid">'+L('Aún no la has obtenido.','Not earned yet.')+'</p>'}`)}
-const prSave=save;
-save=async()=>{const quiet=PRQ,old=S.records,list=prCompute(),seen={...old?.seen},won=[];PRQ=false;
- if(old&&!quiet)for(const k of PRM){const a=old.list[k]?.at(-1),b=list[k].at(-1);if(a&&b&&b.v>a.v&&b.k!==a.k&&seen[k]!==b.k){won.push({k,old:a.v,now:b.v});seen[k]=b.k}}
- S.records={v:1,list,seen};won.push(...gUpdate(quiet));const ok=await prSave();if(ok&&won.length)setTimeout(()=>prParty(won),80);return ok};
 const prRender=render;
 render=()=>{prRender();const lib=['lib','groups','favs'].includes(tab);
  if(lib)m.insertAdjacentHTML('afterbegin',sel('tab',[['lib',L('Libros','Books')],['groups',L('Grupos','Groups')],['favs',L('Favoritos','Favorites')]],tab));
  const st=tab==='stats';$('#find').style.display=$('#add').style.display=st?'none':'';
  if(st){prCompute();m.innerHTML=tabsU('sub',[['sum',L('Resumen','Overview')],['goals',L('Metas','Goals')],['medals',L('Medallas','Medals')]],sub)+'<div class="sx">'+(sub==='sum'?vSum():sub==='goals'?vGoals():vMedals())+'</div>';const c=m.querySelector('[data-now]'),x=m.querySelector('.hm');if(c)x.scrollLeft=c.offsetLeft-x.offsetLeft-x.clientWidth+20}
  if(tab==='set')m.insertAdjacentHTML('beforeend','<h2>'+L('Celebraciones','Celebrations')+'</h2>'+[['anim',L('Animaciones','Animations')],['sound',L('Sonido','Sound')]].map(([k,t])=>`<p><button data-a="tog" data-id="${k}" class="${S.settings[k]!==false?'on':''}">${t}: ${S.settings[k]!==false?L('sí','on'):L('no','off')}</button></p>`).join(''))};
-Object.assign(act,{prx:id=>document.getElementById(id).close(),cm:v=>{cm=v;render()},bar:v=>{$('#binfo').textContent=v},tog:k=>{S.settings[k]=S.settings[k]===false;commit()},
- replay:id=>{const g=S.goals?.find(x=>x.id===id);if(g){const l=Object.values(g.done).sort((a,b)=>a.d.localeCompare(b.d));return prParty([{g,v:l.at(-1).v}],true)}const l=S.records.list[id];prParty([{k:id,old:l.at(-2)?.v,now:l.at(-1).v}],true)}});
-const replay0=act.replay;
-function gForm(id){const g=S.goals?.find(x=>x.id===id)||{m:'pages',p:'d',t:'',rec:true,from:today()},op=(o,v)=>o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
- show(`<h2>${id?L('Editar meta','Edit goal'):L('Nueva meta','New goal')}</h2><form class="gf" data-goal="${id}"><label>${L('Tipo de meta','Goal type')}<select name="m">${op(Object.keys(GM).map(k=>[k,L(...GM[k]())]),g.m)}</select></label><label>${L('Cantidad objetivo (tiempo en minutos)','Target (time in minutes)')}<input name="t" type="number" min="1" required value="${g.t}"></label><label>${L('Periodicidad','Frequency')}<select name="p">${op([['d',L('Diaria','Daily')],['w',L('Semanal','Weekly')],['m',L('Mensual','Monthly')],['y',L('Anual','Yearly')]],g.p)}</select></label><label>${L('Fecha de inicio','Start date')}<input name="from" type="date" required value="${g.from}"></label><label class="ck"><input name="rec" type="checkbox" ${g.rec?'checked':''}> ${L('Recurrente','Recurring')}</label><div class="row"><button type="button" data-a="close">${L('Cancelar','Cancel')}</button><button class="p">${L('Guardar','Save')}</button></div></form>`)}
-Object.assign(act,{gform:gForm,sub:v=>{sub=v;render();scrollTo(0,0)},per:d=>{rg.n=Math.min(0,(rg.n||0)+ +d);render()},mfil:v=>{mf=v;render()},medal:mView,replay:id=>{if(dg.open)dg.close();replay0(id)},
- gview:id=>{const g=S.goals.find(x=>x.id===id),i=gInfo(g),d=Object.entries(g.done||{}).sort().reverse();show(`<h2>${gName(g)}</h2><progress max="100" value="${i.pc}" style="width:100%"></progress>${rows([[L('Progreso','Progress'),(gVal(g.m,i.v)||0)+' ('+i.pc+'%)'],[L('Objetivo','Target'),gVal(g.m,g.t)],[L('Faltan','Left'),gVal(g.m,Math.max(0,g.t-i.v))||0],[L('Inicio','Start'),prDate(g.from)],[L('Tiempo','Time'),i.left]])}<h4>${L('Historial de cumplimiento','Completion history')}</h4>${d.length?rows(d.map(([k,o])=>[k,gVal(g.m,o.v)])):'<p class="mu">–</p>'}<div class="row"><button data-a="gform" data-id="${id}">${L('Editar','Edit')}</button><button data-a="gdelx" data-id="${id}">${L('Eliminar','Delete')}</button></div>`)},
+Object.assign(act,{prx:id=>document.getElementById(id).close(),cm:v=>{cm=v;render()},bar:v=>{$('#binfo').textContent=v},tog:k=>{S.settings[k]=S.settings[k]===false;commit()},});
+Object.assign(act,{sub:v=>{sub=v;render();scrollTo(0,0)},per:d=>{rg.n=Math.min(0,(rg.n||0)+ +d);render()},mfil:v=>{mf=v;render()},
+ gview:id=>{const g=S.goals.find(x=>x.id===id),i=gInfo(g),d=(S.rewards||[]).filter(r=>r.src===id).sort((a,b)=>b.date.localeCompare(a.date));show(`<h2>${gName(g)}</h2><progress max="100" value="${i.pc}" style="width:100%"></progress>${rows([[L('Progreso','Progress'),(gVal(g.m,i.v)||0)+' ('+i.pc+'%)'],[L('Objetivo','Target'),gVal(g.m,g.t)],[L('Faltan','Left'),gVal(g.m,Math.max(0,g.t-i.v))||0],[L('Inicio','Start'),prDate(g.from)],[L('Tiempo','Time'),i.left]])}<h4>${L('Historial de cumplimiento','Completion history')}</h4>${d.length?rows(d.map(r=>[prDate(r.date),h(r.n[lg()])])):'<p class="mu">–</p>'}<div class="row"><button data-a="gform" data-id="${id}">${L('Editar','Edit')}</button><button data-a="gdelx" data-id="${id}">${L('Eliminar','Delete')}</button></div>`)},
  gdelx:id=>{if(!confirm(L('¿Eliminar esta meta?','Delete this goal?')))return;S.goals=S.goals.filter(g=>g.id!==id);if(dg.open)dg.close();commit()}});
-document.addEventListener('submit',async e=>{const f=e.target,id=f.dataset.goal;if(id===undefined)return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),t=Math.floor(+v.t);if(!(t>0)||!v.from)return;
- if(v.m==='days'&&v.p==='d')return alert(L('Los días de lectura requieren una meta semanal, mensual o anual.','Reading days need a weekly, monthly or yearly goal.'));
- let g=(S.goals??=[]).find(x=>x.id===id);if(!g)S.goals.push(g={id:uid()});Object.assign(g,{m:v.m,p:v.p,t,from:v.from,rec:!!v.rec,seen:{}});PRQ=true;await save();dg.close();render()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.rg)rg[d.rg]=t.value;else if('p'in d){rg.p=t.value;rg.n=0}else if('cm'in d)cm=t.value;else return;render()});
 document.addEventListener('click',e=>{if(e.target.id==='prc')e.target.close()});
 
@@ -406,8 +389,6 @@ let lastPhr=-1,gcRaf=0;
 const nextColor=()=>{const l=S.lastColor;let i;do i=Math.floor(Math.random()*7);while(i===l);return S.lastColor=i};
 const latest=g=>Object.entries(g.done||{}).sort((a,b)=>a[1].d.localeCompare(b[1].d)).at(-1)?.[0];
 const gColor=(g,k=latest(g))=>PAL[g.aw?.[k]]?.m;
-/* una sola recompensa por meta y período: aw nunca se reinicia */
-gUpdate=quiet=>{const won=[];for(const g of S.goals??=[]){g.done={};g.seen??={};g.aw??={};for(const[k,o]of gByPeriod(g))if(o.v>=g.t){g.done[k]={v:o.v,d:o.d};if(g.aw[k]==null){g.aw[k]=nextColor();if(!quiet&&!g.seen[k]&&k===prPer(today(),g.p))won.push({g,v:o.v,pk:k})}g.seen[k]=1}}return won};
 function gMsg(g){const n=g.t,s=(es1,es,en1,en)=>L(n===1?es1:es,n===1?en1:en),H=Math.floor(n/60),M=n%60;
  const time=[H?H+' '+L(H===1?'hora':'horas',H===1?'hour':'hours'):'',M?M+' '+L(M===1?'minuto':'minutos',M===1?'minute':'minutes'):''].filter(Boolean).join(L(' y ',' and '));
  const what=g.m==='time'?L('leer ','reading ')+time:g.m==='pages'?L('leer ','reading ')+n+' '+s('página','páginas','page','pages'):g.m==='books'?L('terminar ','finishing ')+n+' '+s('libro','libros','book','books'):g.m==='days'?L('leer ','reading on ')+n+' '+s('día','días','day','days'):L('completar ','completing ')+n+' '+s('sesión','sesiones','session','sessions')+L(' de lectura',' of reading');
@@ -419,20 +400,116 @@ function gcShow(items,{preview,then,still}={}){const[x,...more]=items,g=x.g,ci=g
  e.innerHTML=`<div class="gcfx" aria-hidden="true"><s></s><u></u><u></u>${parts}</div><div class="gcin"><div class="gcm">${prMedal(gKey(g),++prn,c.m)}<em></em></div>
  <h2>${preview?L('Vista previa','Preview'):L('¡Meta cumplida!','Goal completed!')}</h2><p>${gMsg(g)}</p><small>${gName(g)}, ${L('medalla de ','medal in ')}${L(c.es,c.en).toLowerCase()}</small>
  <b class="gcn"></b><div class="gcb"><div></div></div><p><i>${L(...PHR[p])}</i></p>
- ${more.map(y=>`<div class="gco">${prMedal(gKey(y.g),++prn,gColor(y.g,y.pk))}<span>${gMsg(y.g)}</span></div>`).join('')}<button>${L('Continuar','Continue')}</button></div>`;
+ ${more.map(y=>`<div class="gco">${prMedal(y.k||gKey(y.g),++prn,y.g?PAL[y.ci]?.m:undefined)}<span>${y.g?gMsg(y.g):prName(y.k)+': '+prVal(y.k,y.now)}</span></div>`).join('')}<button>${L('Continuar','Continue')}</button></div>`;
  const num=e.querySelector('.gcn'),t0=performance.now()+900,put=v=>num.textContent=gVal(g.m,Math.round(v))||0;
  if(calm)put(x.v);else{put(0);const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1400));put(x.v*(1-(1-k)**3));if(k<1&&e.open)gcRaf=requestAnimationFrame(step)};gcRaf=requestAnimationFrame(step)}
  e.onclose=()=>{e.onclose=null;e.innerHTML='';then?.()};e.querySelector('button').onclick=()=>e.close();
  if(!e.open)e.showModal();e.scrollTop=0}
 const party0=prParty;
 prParty=(w,replay)=>{const gs=w.filter(x=>x.g),rs=w.filter(x=>!x.g);if(!gs.length||(!replay&&S.settings.anim===false))return party0(w,replay);
- if(S.settings.sound!==false)prBeep();gcShow(gs,{still:S.settings.anim===false,then:rs.length?()=>party0(rs,replay):null})};
-const replay1=act.replay;
-act.replay=id=>{const[gid,k]=id.split('|'),g=S.goals?.find(y=>y.id===gid);if(!g)return replay1(id);if(dg.open)dg.close();const pk=k||latest(g);prParty([{g,pk,v:g.done[pk].v}],true)};
-act.gprev=()=>{const v=Object.fromEntries(new FormData(dg.querySelector('form.gf'))),t=Math.floor(+v.t);if(!(t>0))return dg.querySelector('[name=t]').reportValidity();
- if(S.settings.sound!==false)prBeep();gcShow([{g:{m:v.m,p:v.p,t},v:t,ci:Math.floor(Math.random()*7)}],{preview:true,still:S.settings.anim===false})};
-const form0=act.gform;
-act.gform=id=>{form0(id);dg.querySelector('form.gf .row').insertAdjacentHTML('beforebegin',`<button type="button" data-a="gprev">✦ ${L('Previsualizar celebración','Preview celebration')}</button>`)};
+ if(S.settings.sound!==false)prBeep();gcShow([...gs,...rs],{still:S.settings.anim===false})};
+/* ── Formulario de metas ── */
+let mm='';
+const both=f=>{const s=S.settings,l=s.lang;try{return['es','en'].map(x=>{s.lang=x;return f()})}finally{s.lang=l}};
+function gDesc(g){const n=g.t,H=Math.floor(n/60),M=n%60,w=(v,a,b,c,d)=>v+' '+L(v===1?a:b,v===1?c:d);
+ const time=[H&&w(H,'hora','horas','hour','hours'),M&&w(M,'minuto','minutos','minute','minutes')].filter(Boolean).join(L(' y ',' and '));
+ const x=g.m==='time'?L('Leer ','Read ')+time:g.m==='pages'?L('Leer ','Read ')+w(n,'página','páginas','page','pages'):g.m==='books'?L('Terminar ','Finish ')+w(n,'libro','libros','book','books'):g.m==='days'?L('Leer ','Read on ')+w(n,'día','días','day','days'):L('Completar ','Complete ')+w(n,'sesión','sesiones','session','sessions');
+ return x+' '+L({d:'al día',w:'a la semana',m:'al mes',y:'al año'}[g.p],{d:'a day',w:'a week',m:'a month',y:'a year'}[g.p])}
+const dmax=(p,from,rec)=>{if(p==='w'&&rec)return 7;const d=rec&&from<today()?today():from,a=prPer(d,p),end=p==='w'?shift(a,6):p==='m'?iso(new Date(+d.slice(0,4),+d.slice(5,7),0)):d.slice(0,4)+'-12-31';return span(rec?(p==='m'?a+'-01':a+'-01-01'):from,end)};
+function gTime(f){const n=k=>{const x=f[k].value.trim();return f[k].validity.badInput?NaN:!x?0:/^\d+$/.test(x)?+x:NaN},h=n('hh'),m=n('mi');return m<60?h*60+m:NaN}
+function gRead(f){const v=Object.fromEntries(new FormData(f)),int=s=>/^\d+$/.test((s||'').trim())?+s:NaN,bad=(es,en)=>{alert(L(es,en));return null};
+ const t=v.m==='time'?gTime(f):int(v.t);
+ if(!Number.isSafeInteger(t)||t<=0||t>1e9)return bad('Escribe un objetivo válido: enteros, sin negativos ni cero (minutos de 0 a 59).','Enter a valid target: whole numbers, not negative or zero (minutes 0–59).');
+ if(!/^\d{4}-\d\d-\d\d$/.test(v.from))return bad('Indica la fecha de inicio.','Enter the start date.');
+ if(v.m==='days'){if(v.p==='d')return bad('Elige semana, mes o año.','Choose week, month or year.');const x=dmax(v.p,v.from,!!v.rec);if(t>x)return bad('Ese período admite como máximo '+x+' días.','That period allows at most '+x+' days.')}
+ return{m:v.m,p:v.p,t,from:v.from,rec:!!v.rec}}
+function gSync(f,typed){const m=f.m.value,time=m==='time';
+ if(typed){f.t.value=f.hh.value=f.mi.value=''}
+ f.querySelector('.tm').hidden=!time;f.querySelector('.nm').hidden=time;f.t.disabled=time;f.hh.disabled=f.mi.disabled=!time;
+ f.querySelector('.nl').textContent={books:L('Número de libros','Number of books'),pages:L('Número de páginas','Number of pages'),days:L('Número de días','Number of days'),sessions:L('Número de sesiones','Number of sessions'),time:''}[m];
+ f.p.options[0].disabled=f.p.options[0].hidden=m==='days';if(m==='days'&&f.p.value==='d')f.p.value='w';
+ const t=time?gTime(f):+f.t.value;f.querySelector('output').textContent=Number.isInteger(t)&&t>0?gDesc({m,p:f.p.value,t}):''}
+function gForm(id){const g=S.goals?.find(x=>x.id===id)||{m:'pages',p:'d',t:'',rec:true,from:today()},tm=g.m==='time'&&g.t,n=(name,v,x='')=>`<input name="${name}" type="number" inputmode="numeric" step="1" ${x} value="${v}">`;
+ show(`<h2>${id?L('Editar meta','Edit goal'):L('Nueva meta','New goal')}</h2><form class="gf" data-goal="${id}" novalidate><label>${L('Tipo de meta','Goal type')}<select name="m">${opts(Object.keys(GM).map(k=>[k,L(...GM[k]())]),g.m)}</select></label><label class="nm"><span class="nl"></span>${n('t',g.m==='time'?'':g.t,'min="1"')}</label><div class="row tm"><label>${L('Horas','Hours')}${n('hh',tm?Math.floor(g.t/60):'','min="0"')}</label><label>${L('Minutos','Minutes')}${n('mi',tm?g.t%60:'','min="0" max="59"')}</label></div><label>${L('Periodicidad','Frequency')}<select name="p">${opts([['d',L('Diaria','Daily')],['w',L('Semanal','Weekly')],['m',L('Mensual','Monthly')],['y',L('Anual','Yearly')]],g.p)}</select></label><label>${L('Fecha de inicio','Start date')}<input name="from" type="date" value="${g.from}"></label><label class="ck"><input name="rec" type="checkbox" ${g.rec?'checked':''}>${L('Recurrente','Recurring')}</label><p><output></output></p><button type="button" data-a="gprev">✦ ${L('Previsualizar celebración','Preview celebration')}</button><div class="row"><button type="button" data-a="close">${L('Cancelar','Cancel')}</button><button class="p">${L('Guardar','Save')}</button></div></form>`);gSync(dg.querySelector('form.gf'))}
+for(const ev of['input','change'])document.addEventListener(ev,e=>{const f=e.target.closest?.('form.gf');if(f)gSync(f,ev==='change'&&e.target.name==='m')});
+
+/* ── Recompensas ── */
+const per=k=>k.split('.')[1];
+function series(k){const[c,p]=k.split('.'),g=new Map,add=(id,d,v)=>(g.get(id)||g.set(id,[]).get(id)).push([d,v]);
+ if(c==='longs')prEv.forEach(e=>add(e.s.id,e.s.date,e.s.min));
+ else if(c==='longb')finBooks().forEach(b=>add(b.id,b.end,b.pages));
+ else if(c==='streak'){let last='',start;for(const d of [...new Set(prEv.map(e=>e.s.date))].sort()){if(!last||shift(last,1)!==d)start=d;last=d;add(start,d,1)}}
+ else if(c==='books')finBooks().forEach(b=>add(prPer(b.end,p),b.end,1));
+ else prEv.forEach(e=>add(prPer(e.s.date,p),e.s.date,c==='pages'?e.pages:c==='time'?e.s.min:1));
+ for(const a of g.values())a.sort((x,y)=>x[0].localeCompare(y[0]));return g}
+/* día/semana/racha/sesión/libro: la referencia es el mejor del mes; mes/año: el mejor histórico anterior */
+function candidates(k){const best={},out=[],all=['m','y'].includes(per(k));
+ for(const[id,a]of[...series(k)].sort((x,y)=>x[1][0][0].localeCompare(y[1][0][0]))){let cum=0,hit;const seen={};
+  for(const[d,v]of a){cum+=v;const mo=all?'all':d.slice(0,7);if(!hit&&best[mo]>0&&cum>best[mo])hit={date:d,prev:best[mo]};seen[mo]=cum}
+  for(const mo in seen)best[mo]=Math.max(best[mo]||0,seen[mo]);
+  if(hit)out.push({per:id,v:cum,...hit})}return out}
+function reward(src,k,o,g,c){const n=both(()=>g?gDesc(g):prName(k)),d=both(()=>g?gDesc(g):L(...DESC[k.split('.')[0]])+' · '+prName(k));
+ return{id:uid(),key:g?[src,g.m,g.p,o.per].join('|'):src+'|'+o.per,src,cat:g?'goal':'record',k,n,d,h:0,per:o.per,date:o.date,month:o.date.slice(0,7),v:o.v,prev:o.prev??null,g:g?{m:g.m,p:g.p,t:g.t,from:g.from,rec:g.rec}:null,c}}
+/* actividad de un período de meta según sus condiciones originales */
+function gEvents(g,k){const a=g.m==='books'?finBooks().map(b=>[b.end,1]):prEv.map(e=>[e.s.date,g.m==='pages'?e.pages:g.m==='time'?e.s.min:1]);
+ const f=a.filter(([d])=>d>=g.from&&prPer(d,g.p)===k).sort((x,y)=>x[0].localeCompare(y[0]));return g.m==='days'?[...new Set(f.map(x=>x[0]))].map(d=>[d,1]):f}
+const cross=(a,ok)=>{let c=0,date;for(const[d,v]of a){c+=v;if(!date&&ok(c))date=d}return{v:c,date}};
+function ledger(list,quiet){const first=!S.rewards,won=[];S.rewards??=[];S.revoked??=[];S.skip??=[];
+ const memo=(o,k,f)=>o[k]??=f(),C={},H={},E={};
+ const cand=k=>memo(C,k,()=>new Map(candidates(k).map(o=>[o.per,o])));
+ /* marcas antiguas: la primera es solo la referencia */
+ const hist=k=>memo(H,k,()=>new Map((list[k]||[]).slice(1).map((x,i)=>[x.k,{per:x.k,v:x.v,date:x.d,prev:list[k][i].v}])));
+ const check=r=>{let a,ok;if(r.g){a=gEvents(r.g,r.per);ok=c=>c>=r.g.t}else{r.h??=+hist(r.k).has(r.per);const o=cand(r.k).get(r.per)||(r.h&&hist(r.k).get(r.per));if(!o)return false;r.prev=o.prev;a=memo(E,r.k,()=>series(r.k)).get(r.per)||[];ok=c=>c>o.prev}
+  const x=cross(a,ok);if(!x.date)return false;if(!cross(a.filter(e=>e[0]<=r.date),ok).date)r.date=x.date;r.month=r.date.slice(0,7);r.v=x.v;return true};
+ const all=[...S.rewards,...S.revoked],have=new Set,off=new Map;S.rewards=[];
+ for(const r of all){if(have.has(r.key)||off.has(r.key))continue;if(check(r)){have.add(r.key);S.rewards.push(r)}else off.set(r.key,r)}
+ const skip=new Set(S.skip),push=r=>{if(have.has(r.key)||skip.has(r.key))return;const old=off.get(r.key);if(old){r.id=old.id;r.c=old.c;off.delete(r.key)}have.add(r.key);S.rewards.push(r);if(!quiet&&!first&&!old)won.push(r)};
+ for(const g of S.goals??=[]){g.done={};g.aw??={};
+  for(const[k,o]of gByPeriod(first?{...g,from:'0000',legacy:g.from}:g))if(o.v>=g.t){g.done[k]={v:o.v,d:o.d};
+   if(g.ed&&k<prPer(g.ed,g.p))continue;
+   const snap=first?{...g,from:'0000'}:g,x=cross(gEvents(snap,k),c=>c>=g.t);if(!x.date)continue;
+   const r=reward(g.id,gKey(g),{per:k,v:x.v,date:x.date},snap,g.aw[k]??null);
+   if(!have.has(r.key)){r.c=off.get(r.key)?.c??(g.aw[k]??=nextColor());push(r)}}}
+ for(const k of PRM){if(first){for(const o of hist(k).values()){const r=reward(k,k,o,null,null);r.h=1;push(r)}S.skip.push(...[...cand(k).keys()].map(x=>k+'|'+x).filter(x=>!have.has(x)))}
+  else for(const o of cand(k).values())push(reward(k,k,o,null,null))}
+ S.revoked=[...off.values()];return won}
+const asWon=r=>r.g?{g:r.g,v:r.v,ci:r.c,pk:r.per}:{k:r.k,old:r.prev,now:r.v};
+const prSave=save;
+save=async()=>{const quiet=PRQ,list=prCompute();PRQ=false;S.records={v:1,list};const won=ledger(list,quiet).map(asWon);won.sort((a,b)=>!a.g-!b.g);const ok=await prSave();if(ok&&won.length)setTimeout(()=>prParty(won),80);return ok};
+
+/* ── Colecciones mensuales ── */
+const moName=m=>new Date(m+'-15T12:00').toLocaleDateString(L('es','en'),{month:'long'});
+const lg=()=>S.settings.lang==='en'?1:0,rCol=r=>PAL[r.c]?.m,rVal=r=>r.g?gVal(r.g.m,r.v):prVal(r.k,r.v);
+function vMedals(){const cur=mm||today().slice(0,7),y=+cur.slice(0,4),list=(S.rewards||[]).filter(r=>r.month===cur),got=new Map;
+ for(const r of [...list].sort((a,b)=>a.date.localeCompare(b.date)))(got.get(r.src)||got.set(r.src,[]).get(r.src)).push(r);
+ const tile=(id,k,col,name,val,n)=>`<button data-a="medal" data-id="${id}" class="${n?'':'no'}">${prMedal(k,++prn,col)}<span>${h(name)}${n>1?' <strong>×'+n+'</strong>':''}</span><b>${val}</b></button>`;
+ const a=mf==='no'?[]:[...got].map(([src,l])=>{const r=l.at(-1);return tile(src,r.k,rCol(r),r.n[lg()],rVal(r),l.length)});
+ if(mf!=='got')a.push(...PRM.filter(k=>!got.has(k)).map(k=>tile(k,k,null,prName(k),'–',0)),...(S.goals||[]).filter(g=>!got.has(g.id)).map(g=>tile(g.id,gKey(g),null,gDesc(g),'–',0)));
+ const years=[...new Set([y,+today().slice(0,4),...(S.rewards||[]).map(r=>+r.month.slice(0,4))])].sort();
+ return tabsU('mfil',[['all',L('Todas','All')],['got',L('Obtenidas','Earned')],['no',L('Pendientes','Locked')]],mf).replace('class="ut"','class="ut sm"')+`<div class="pb"><button data-a="mmove" data-id="-1" aria-label="${L('Mes anterior','Previous month')}">‹</button><select data-mm="m" aria-label="${L('Mes','Month')}">${opts(Array.from({length:12},(_,i)=>{const v=String(i+1).padStart(2,'0');return[v,moName(y+'-'+v)]}),cur.slice(5))}</select><select data-mm="y" aria-label="${L('Año','Year')}">${opts(years,y)}</select><button data-a="mmove" data-id="1" aria-label="${L('Mes siguiente','Next month')}">›</button></div><p class="mu mid">${L('Medallas este mes','Medals this month')}: ${list.length} · ${L('Total histórico','All-time total')}: ${(S.rewards||[]).length}</p><div class="mg">${a.join('')}</div>`+(a.length?'':empty(L('Nada por aquí','Nothing here'),L('Cambia el mes o el filtro.','Change the month or filter.')))}
+function mView(src){const cur=mm||today().slice(0,7),l=(S.rewards||[]).filter(r=>r.src===src&&r.month===cur).sort((a,b)=>b.date.localeCompare(a.date)),g=S.goals?.find(x=>x.id===src),r=l[0],k=r?.k||(g?gKey(g):src),rec=!r?.g&&!g;
+ const marks=rec?[...series(k).values()].map(a=>({all:a.reduce((n,x)=>n+x[1],0),mo:a.filter(x=>x[0].startsWith(cur)).length?a.filter(x=>x[0]<=cur+'-31').reduce((n,x)=>n+x[1],0):0})):[];
+ const top=f=>{const v=Math.max(0,...marks.map(x=>x[f]));return v?prVal(k,v):'–'};
+ show(`<div class="mbig ${r?'':'no'}">${prMedal(k,++prn,r&&rCol(r))}<h2>${h(r?r.n[lg()]:g?gDesc(g):prName(k))}</h2></div>${rec?rows([[L('Récord histórico','All-time record'),top('all')],[L('Récord del mes','Monthly record'),top('mo')]]):''}${l.map(x=>`<div class="item"><span>${prDate(x.date)}<br><small>${h(x.d[lg()])} · ${rVal(x)}${x.prev!=null?' · '+L('anterior ','previous ')+prVal(x.k,x.prev):x.g?' · '+L('objetivo ','target ')+gVal(x.g.m,x.g.t):''}</small></span><button data-a="replay" data-id="${x.id}">▶</button></div>`).join('')||'<p class="mu mid">'+L('No obtenida este mes.','Not earned this month.')+'</p>'}`)}
+document.addEventListener('change',e=>{const d=e.target.dataset.mm;if(!d)return;const c=mm||today().slice(0,7);mm=d==='y'?e.target.value+c.slice(4):c.slice(0,5)+e.target.value;render()});
+Object.assign(act,{mmove:n=>{const c=mm||today().slice(0,7);mm=iso(new Date(+c.slice(0,4),+c.slice(5)-1+ +n,1)).slice(0,7);render()},medal:mView,gform:gForm,
+ replay:id=>{const r=S.rewards.find(x=>x.id===id);if(!r)return;if(dg.open)dg.close();prParty([asWon(r)],true)},
+ gprev:()=>{const g=gRead(dg.querySelector('form.gf'));if(!g)return;if(S.settings.sound!==false)prBeep();gcShow([{g,v:g.t,ci:Math.floor(Math.random()*7)}],{preview:true,still:S.settings.anim===false})}});
+
+/* ── Respaldos y correcciones ── */
+const parse0=parse;
+parse=text=>{const out=parse0(text),d=JSON.parse(text),s=v=>String(v??''),two=a=>[s(a?.[0]),s(a?.[1])],dt=v=>/^\d{4}-\d\d-\d\d$/.test(v);
+ for(const g of out.goals){const o=d.goals.find(x=>x.id===g.id);if(dt(o?.ed))g.ed=o.ed}
+ const clean=a=>a.filter(r=>r&&/^[\w-]{1,40}$/.test(r.id)&&/^[\w.-]{1,40}$/.test(r.src)&&dt(r.date)&&(r.g?Object.hasOwn(GM,r.g.m)&&Object.hasOwn(PRP,r.g.p)&&!(r.g.m==='days'&&r.g.p==='d')&&r.k===gKey(r.g)&&num(r.g.t)>0:PRM.includes(r.k))).map(r=>({id:r.id,key:s(r.key),src:r.src,cat:r.g?'goal':'record',k:r.k,n:two(r.n),d:two(r.d),h:r.h===undefined?undefined:+!!r.h,per:s(r.per),date:r.date,month:r.date.slice(0,7),v:num(r.v),prev:r.prev==null?null:num(r.prev),g:r.g?{m:r.g.m,p:r.g.p,t:num(r.g.t),from:s(r.g.from),rec:!!r.g.rec}:null,c:Number.isInteger(r.c)&&r.c>=0&&r.c<7?r.c:null}));
+ if(Array.isArray(d.rewards)){out.rewards=clean(d.rewards);out.revoked=clean(Array.isArray(d.revoked)?d.revoked:[]);out.skip=(Array.isArray(d.skip)?d.skip:[]).map(s)}
+ return out};
+const merge0=merge;
+merge=d=>{merge0(d);for(const n of['rewards','revoked']){S[n]??=[];const have=new Set(S[n].map(r=>r.key));for(const r of d[n]||[])if(!have.has(r.key)){have.add(r.key);S[n].push(r)}}S.skip=[...new Set([...(S.skip||[]),...(d.skip||[])])]};
+/* borrar no celebra; save() lee PRQ de inmediato */
+for(const n of['sdel','del']){const f=act[n];act[n]=id=>{PRQ=true;f(id);PRQ=false}}
+document.addEventListener('submit',async e=>{const f=e.target,id=f.dataset.goal;if(id===undefined)return;e.preventDefault();const v=gRead(f);if(!v)return;
+ let g=(S.goals??=[]).find(x=>x.id===id);if(!g)S.goals.push(g={id:uid()});else if(['m','p','t','from'].some(k=>g[k]!==v[k]))g.ed=today();
+ Object.assign(g,v);PRQ=true;await save();dg.close();render()});
 
 (async()=>{const r=indexedDB.open('my-library',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');db=await idb(r);await load();PRQ=true;await save();render();navigator.storage?.persist?.();if(bc)bc.onmessage=async()=>{await load();render()};
 if('serviceWorker'in navigator){try{const had=!!navigator.serviceWorker.controller;const reg=await navigator.serviceWorker.register('./sw.js');const offer=w=>toast(L('Nueva versión: tocar para actualizar','New version: tap to update'),()=>w.postMessage('skip'));
