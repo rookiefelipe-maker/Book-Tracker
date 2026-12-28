@@ -84,6 +84,15 @@ dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:12px;padding:1
 #gc.still *{animation:none!important}#gc.still .gcfx i,#gc.still .gcm em{display:none}
 @media(prefers-reduced-motion:reduce){#gc *{animation:none!important}#gc .gcfx i,#gc .gcm em{display:none}}
 .fd{padding:14px 0;border-bottom:1px solid var(--ln)}.fd h2{margin:0 0 8px;font-size:17px}.fd h2::first-letter{text-transform:uppercase}.fd .go{width:100%;padding:6px 0}.fd .bar{margin-right:0}.fb{display:flex;gap:14px;align-items:center;margin:8px 0}.fb>.open{width:72px;flex:none;font-size:10px}.fb>div{flex:1;min-width:0}.wide{width:100%;padding:13px}.qr{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--ln)}.qr .go{overflow:hidden}.qh{touch-action:none;cursor:grab;padding:12px 8px;font-size:20px;user-select:none}
+.qr{position:relative;background:var(--bg)}.fh,.fhd{display:flex;justify-content:space-between;align-items:center;gap:8px}.fh{margin:0 0 12px}.fh b{display:flex;gap:6px;align-items:center;white-space:nowrap}.fh svg{color:#f08a24;width:20px;height:20px}
+.fhd{margin:24px 0 12px}.fhd h2{margin:0;font-size:16px}.lk{border:0;background:none;color:var(--ac);padding:4px 0;font-size:12px}
+.now{background:var(--card);border-radius:16px;padding:12px}.now .fhd{margin:0 0 12px}.chg{flex:none;position:relative;color:var(--ac)}.chg svg{width:14px;height:14px;display:inline;margin-left:4px}.chg select{position:absolute;inset:-8px 0;opacity:0;margin:0;height:auto}.chg:focus-within{outline:2px solid var(--ac)}
+.nb{display:flex;gap:16px}.nb>.open{width:100px;flex:none;font-size:11px}.nb>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow-wrap:anywhere}.nb strong{font-size:17px;line-height:1.25}.nb em{font-style:normal;font-weight:700;font-size:22px;color:var(--ac)}.nb .bar{margin:0;width:100%}
+.now .wide{margin-top:12px;border-radius:24px;padding:8px;display:flex;justify-content:center;align-items:center;gap:8px}.wide svg{width:18px;height:18px}
+.gg{display:grid;gap:8px}.gc1{border:0;border-radius:12px;padding:8px 4px;display:grid;justify-items:center;gap:8px;--g:var(--ac)}.p-w{--g:light-dark(#2563c9,#8fb4ff)}.p-m{--g:light-dark(#7a45c2,#c3a0ff)}.p-y{--g:light-dark(#9a7400,#e8c35a)}
+.ring{position:relative;width:min(80px,100%);aspect-ratio:1;display:grid;place-content:center}.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke-width:2.6}.ring .tr{stroke:color-mix(in srgb,var(--g) 18%,transparent)}.ring .pr{stroke:var(--g)}.ring b,.ring i{position:relative;font-style:normal;line-height:1.2}.ring i{font-size:9px;color:var(--mu)}
+.nx{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border-radius:14px;padding:12px}.nx>span{flex:1;min-width:0;overflow-wrap:anywhere}.nx b,.nx small{display:block}.nx .cv{width:44px;flex:none;margin:0;font-size:8px}.nx i{background:var(--bg);border-radius:10px;padding:10px;display:flex}
+.td{margin:0}.td svg{color:var(--mu);width:18px;height:18px}.td b{font-size:19px}.td small{display:block}.ev{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:4px 0;width:100%}.ev span{min-width:0;overflow-wrap:anywhere}.ev small{display:block}.ev svg{color:var(--ac);width:20px;height:20px}details.fd{margin-top:16px;border:0}
 </style></head><body>
 <header><div class="top"><h1 id="h1">My Library</h1><button class="ic" id="find" aria-label="Buscar"></button><button class="ic" id="add" aria-label="Agregar libro"></button></div><input id="q" type="search" placeholder="Buscar título, autor o género..." aria-label="Buscar" hidden></header>
 <main id="m"></main><nav id="nav"></nav><dialog id="dg"></dialog><button id="toast" hidden></button>
@@ -241,7 +250,7 @@ else{const b=book(f.dataset.id),val=num(v.val),page=v.unit==='page';const pages=
 if(page&&!pages)return alert(L('Indica el total de páginas.','Enter the total number of pages.'));
 if(val>(page?pages:100))return alert(L('El valor supera el total.','The value is higher than the total.'));
 b.pages=pages;const pct=page?Math.round(val/b.pages*100):val;
-if(f.dataset.form==='session'){let s=S.sessions.find(x=>x.id===f.dataset.s);if(!s)S.sessions.push(s={id:uid(),bookId:b.id,at:Date.now(),base:prBase(b)});Object.assign(s,{date:v.date,min:num(v.min,1440),page:page?val:null,pct});if(f.dataset.to){s.from=b.live;s.to=+f.dataset.to;b.live=0}sync(b,v.date)}else{b.mp={date:today(),pct,at:Date.now()};sync(b,today())}
+if(f.dataset.form==='session'){let s=S.sessions.find(x=>x.id===f.dataset.s);if(!s)S.sessions.push(s={id:uid(),bookId:b.id,at:Date.now(),base:prBase(b)});Object.assign(s,{date:v.date,min:num(v.min,1440),page:page?val:null,pct});if(f.dataset.to){s.from=b.live;s.to=+f.dataset.to;b.live=0}sync(b,v.date)}else{b.mp={date:today(),pct,at:Date.now(),...(page&&{page:val})};sync(b,today())}
 commit(b.id)}});
 $('#find').onclick=()=>{act.tab('lib');q.focus()};
 $('#add').onclick=()=>form(newBook());
@@ -518,28 +527,48 @@ const qClean=()=>[...new Set(S.queue||[])].filter(id=>{const b=book(id);return b
 const save3=save;save=()=>{S.queue=qClean();return save3()};
 const btn=(a,t,id='',c='',x='')=>`<button class="${c}" data-a="${a}" data-id="${id}" ${x}>${t}</button>`;
 const sec=(t,x)=>`<section class="fd"><h2>${t}</h2>${x}</section>`;
-const bkRow=(b,x='')=>`<div class="fb"><button class="open" data-a="open" data-id="${b.id}">${cover(b)}</button><div><span class="t">${h(b.title)}</span><span class="a mu">${h(b.author)}</span>${x}</div></div>`;
+const IC={fire:'M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 0 2 1 3 2 3 2-2 1-5 1-8z',play:'M12 3a9 9 0 100 18 9 9 0 000-18M10 8l6 4-6 4z',mark:'M6 3h12v18l-6-4-6 4z',next:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',plus:'M5 3h14v18H5zM12 8v8M8 12h8',medal:'M12 9a6 6 0 100 12 6 6 0 000-12M9 10L6 3h4l2 5 2-5h4l-3 7'};
+/* página exacta solo si es del registro de progreso vigente (misma regla que prog) */
+const exactPage=b=>{const s=sess(b.id)[0],p=b.mp;return(s&&(!p||s.date>p.date||(s.date===p.date&&s.at>p.at))?s.page:p?.page)??null};
+const head=(t,x='')=>`<div class="fhd"><h2>${t}</h2>${x}</div>`;
 const bar=p=>`<span class="bar"><i style="width:${p}%"></i></span>`;
-function events(){const e=[],add=(d,r,at,a,id,t,x='')=>e.push({k:d+r+String(at||0).padStart(15,'0'),d,a,id,t,x});
- for(const s of S.sessions){const b=book(s.bookId);if(b)add(s.date,1,s.at,'sform',b.id,L('Sesión: ','Session: ')+b.title+(s.min?' · '+dur(s.min):''),`data-s="${s.id}"`)}
- for(const b of finBooks())add(b.end,2,b.mp?.at,'open',b.id,L('Terminaste ','Finished ')+b.title);
- for(const r of S.rewards||[])add(r.date,3,0,'rw',r.id,(r.g?L('Meta cumplida: ','Goal completed: '):L('Récord superado: ','Record beaten: '))+r.n[lg()]);
- return e.sort((a,b)=>b.k.localeCompare(a.k))}
-const evList=a=>a.map(x=>`<div class="item"><button class="go" data-a="${x.a}" data-id="${x.id}" ${x.x}><span>${h(x.t)}</span><small>${prDate(x.d)}</small></button></div>`).join('');
+const nf=n=>n.toLocaleString(L('es-CO','en'));
+function ring(g){const i=gInfo(g),time=g.m==='time',hm2=v=>g.t<60?v:Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),txt=time?hm2(i.v)+'/'+hm2(g.t):i.v+'/'+g.t,
+ unit=time?(g.t<60?'min':'h:min'):{pages:L('Páginas','Pages'),books:L('Libros','Books'),days:L('Días','Days'),sessions:L('Sesiones','Sessions')}[g.m];
+ return`<button class="gc1 p-${g.p}" data-a="gview" data-id="${g.id}" aria-label="${h(gDesc(g))}: ${i.pc}%"><small>${{d:L('Diaria','Daily'),w:L('Semanal','Weekly'),m:L('Mensual','Monthly'),y:L('Anual','Yearly')}[g.p]}</small><span class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" class="tr"/>${i.v>0?`<circle cx="18" cy="18" r="15.9" class="pr" pathLength="100" stroke-dasharray="${Math.min(100,i.v/g.t*100)} 100"/>`:''}</svg><b style="font-size:${txt.length>7?10:txt.length>5?12:15}px">${txt}</b><i>${unit}</i></span></button>`}
+/* hora real: solo si el registro la tiene y corresponde a su fecha */
+const onDay=(t,d)=>t&&new Date(t).toLocaleDateString('sv')===d?t:0;
+const sTime=s=>onDay(s.to,s.date)||onDay(s.at,s.date),bTime=b=>b.mp?.date===b.end?onDay(b.mp.at,b.end):0;
+function rTime(r){const[k,p]=r.k.split('.'),m=r.g?.m||k;
+ if(m==='longb'){const b=book(r.per);return b?bTime(b):0}
+ let a=m==='books'?finBooks().filter(b=>prPer(b.end,p)===r.per).map(b=>[b.end,bTime(b),1]):prEv.filter(e=>m==='longs'?e.s.id===r.per:m==='streak'||m==='days'?e.s.date===r.date:prPer(e.s.date,p)===r.per&&(!r.g||e.s.date>=r.g.from)).map(e=>[e.s.date,sTime(e.s),m==='pages'?e.pages:m==='time'?e.s.min:1]);
+ a.sort((x,y)=>x[0].localeCompare(y[0])||x[1]-y[1]);
+ if(['longs','streak','days'].includes(m))return a[0]?.[1]||0;
+ let c=0;for(const[d,t,v]of a){c+=v;if(r.g?c>=r.g.t:c>(r.prev||0))return d===r.date?t:0}return 0}
+function events(){prCompute();const e=[],seen=new Set,add=(d,at,a,id,ic,t,x='')=>e.push({d,at,a,id,ic,t,x,u:a+id+x});
+ for(const s of S.sessions){const b=book(s.bookId);if(b)add(s.date,sTime(s),'sform',b.id,'time',L('Sesión: ','Session: ')+b.title+(s.min?' · '+dur(s.min):''),`data-s="${s.id}"`)}
+ for(const b of finBooks())add(b.end,bTime(b),'open',b.id,'done',L('Terminaste ','Finished ')+b.title);
+ for(const r of S.rewards||[]){const t=(r.g?L('Meta cumplida: ','Goal completed: '):L('Récord superado: ','Record beaten: '))+r.n[lg()];if(!seen.has(r.date+t)){seen.add(r.date+t);add(r.date,rTime(r),'rw',r.id,'medal',t)}}
+ /* sin hora: al final de su día, en orden estable */
+ return e.sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at||a.u.localeCompare(b.u))}
+const evList=a=>a.map(x=>`<div class="item"><button class="ev" data-a="${x.a}" data-id="${x.id}" ${x.x}>${svg(IC[x.ic]||I[x.ic])}<span>${h(x.t)}<small>${prDate(x.d)}</small></span></button></div>`).join('');
 function vFeed(){const t=day0=today();prCompute();
- const st=streakNow(),all=(S.goals||[]).filter(g=>g.from<=t),daily=all.filter(g=>g.p==='d'&&(g.rec||g.from===t)),goals=[...daily,...all.filter(g=>g.p!=='d'&&!gInfo(g).closed)];
- const gl=goals.slice(0,3).map(g=>{const i=gInfo(g);return`<button class="go" data-a="gview" data-id="${g.id}"><span>${h(gDesc(g))} <small>${i.pc}%</small></span>${bar(i.pc)}</button>`}).join('');
- let out=`<section class="fd"><h2>${new Date().toLocaleDateString(L('es','en'),{weekday:'long',day:'numeric',month:'long'})}</h2><p class="mu">${st?L('Racha: ','Streak: ')+st+L(' día(s)',' day(s)'):L('Lee hoy para empezar una racha.','Read today to start a streak.')}</p>${daily.length&&daily.every(g=>gInfo(g).pc>=100)?`<p class="on" style="border:0">✓ ${L('Metas diarias cumplidas','Daily goals completed')}</p>`:''}${gl||btn('gform','+ '+L('Crear una meta','Create a goal'))}${goals.length>3?btn('fgoals',L('Ver todas las metas','See all goals'),'','ic mu'):''}</section>`;
+ const st=streakNow(),all=(S.goals||[]).filter(g=>g.from<=t),goals=all.filter(g=>g.p==='d'?g.rec||g.from===t:!gInfo(g).closed).sort((a,b)=>'dwmy'.indexOf(a.p)-'dwmy'.indexOf(b.p)).slice(0,3);
+ const date=new Date().toLocaleDateString(L('es','en'),{weekday:'long',day:'numeric',month:'long'});
+ let out=`<div class="fh"><span class="mu">${date[0].toUpperCase()+date.slice(1)}</span><b>${svg(IC.fire)}${st} ${st===1?L('día','day'):L('días','days')}</b></div>`;
  const live=S.books.find(b=>b.live),rd=S.books.filter(b=>b.status==='leyendo').sort(sorters.last),b=live||rd.find(x=>x.id===hs)||rd[0];
- if(b){const p=prog(b),s=sess(b.id)[0],pg=b.pages?Math.round(p*b.pages/100):s?.page;
-  out+=sec(live?'⏱ '+L('Sesión en curso','Session in progress'):L('Continuar leyendo','Continue reading'),(!live&&rd.length>1?`<select data-hs aria-label="${L('Libro','Book')}" style="width:100%">${opts(rd.map(x=>[x.id,x.title]),b.id)}</select>`:'')+bkRow(b,`<small>${pg!=null?L('Pág. ','Page ')+pg+(b.pages?' / '+b.pages:'')+' · ':''}${p}%</small>${bar(p)}${live?`<small>${L('Desde las ','Since ')}${hm(b.live)}</small>`:''}`)+btn(live?'stop':'start',live?L('Finalizar sesión','Finish session'):L('Iniciar sesión','Start session'),b.id,'p wide'))}
- else out+=sec(L('Continuar leyendo','Continue reading'),`<p class="mu">${L('No tienes lecturas en curso.','No books in progress.')}</p>`+(S.books.length?btn('tab',L('Ir a la biblioteca','Go to library'),'lib'):btn('fadd',L('Agregar un libro','Add a book'))));
+ const change=!live&&rd.length>1?`<label class="chg">${L('Cambiar','Change')}${svg(IC.down)}<select data-hs aria-label="${L('Cambiar libro','Change book')}">${opts(rd.map(x=>[x.id,x.title]),b.id)}</select></label>`:'';
+ out+=`<section class="now"><div class="fhd"><small>${live?L('Sesión en curso','Session in progress'):L('Leyendo actualmente','Currently reading')}</small>${b?change:''}</div>`;
+ if(b){const p=prog(b),pg=exactPage(b);
+  out+=`<div class="nb"><button class="open" data-a="open" data-id="${b.id}">${cover(b)}</button><div><strong>${h(b.title)}</strong><span class="mu">${h(b.author)}</span><em>${p}%</em>${bar(p)}<span class="mu">${pg!=null?(b.pages?nf(pg)+L(' de ',' of ')+nf(b.pages)+L(' páginas',' pages'):L('Página ','Page ')+nf(pg)):b.pages?nf(b.pages)+L(' páginas en total',' pages total'):''}</span>${live?`<span class="mu">${L('Desde las ','Since ')}${hm(b.live)}</span>`:''}</div></div>`+btn(live?'stop':'start',svg(IC.play)+' '+(live?L('Finalizar sesión','Finish session'):L('Iniciar sesión','Start session')),b.id,'p wide')}
+ else out+=`<p class="mu">${L('No tienes lecturas en curso.','No books in progress.')}</p>`+(S.books.length?btn('tab',L('Ir a la biblioteca','Go to library'),'lib'):btn('fadd',L('Agregar un libro','Add a book')));
+ out+='</section>'+head(L('Mis metas','My goals'),btn('fgoals',L('Ver todas','See all'),'','lk'))+(goals.length?`<div class="gg" style="grid-template-columns:repeat(${goals.length},minmax(0,1fr))">${goals.map(ring).join('')}</div>`:btn('gform','+ '+L('Crear una meta','Create a goal')));
  const n=book(qClean()[0]);
- out+=sec(L('Siguiente lectura','Up next'),n?bkRow(n,n.pages?`<small>${n.pages} ${L('págs.','pages')}</small>`:'')+btn('tab',L('Gestionar cola','Manage queue'),'queue','ic mu'):btn('tab',L('Elegir siguientes lecturas','Choose what to read next'),'queue'));
+ out+=head(L('Siguiente lectura','Up next'),btn('tab',L('Mi cola','My queue'),'queue','lk'))+(n?`<button class="nx" data-a="open" data-id="${n.id}">${cover(n)}<span><b>${h(n.title)}</b><small>${h(n.author)}${n.pages?(n.author?' · ':'')+nf(n.pages)+L(' páginas',' pages'):''}</small></span>${svg(IC.next)}</button>`:`<button class="nx" data-a="tab" data-id="queue"><i>${svg(IC.plus)}</i><span><b>${L('¿Qué leerás después?','What will you read next?')}</b><small>${L('Elige tu próximo libro','Choose your next book')}</small></span>${svg(IC.next)}</button>`);
  const td=prEv.filter(e=>e.s.date===t),mins=td.reduce((a,e)=>a+e.s.min,0),pages=td.reduce((a,e)=>a+e.pages,0);
- out+=sec(L('Actividad de hoy','Today'),td.length?`<p>${[mins&&dur(mins),pages&&pages+L(' páginas',' pages'),td.length+L(' sesión(es)',' session(s)')].filter(Boolean).join(' · ')}</p>`:`<p class="mu">${L('Aún no registras lectura hoy.','No reading logged today.')}</p>`);
+ out+=head(L('Actividad de hoy','Today'))+`<div class="tri td">${[[I.time,dur(mins),L('Tiempo','Time')],[I.book,nf(pages),L('Páginas','Pages')],[IC.mark,td.length,L('Sesiones','Sessions')]].map(([i,v,l])=>`<div>${svg(i)}<b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
  const ev=events();
- if(ev.length)out+=sec(L('Actividad reciente','Recent activity'),evList(ev.slice(0,5))+(ev.length>5?btn('fall',L('Ver todo','See all'),'','ic mu'):''));
+ if(ev.length)out+=head(L('Actividad reciente','Recent activity'),ev.length>5?btn('fall',L('Ver todo','See all'),'','lk'):'')+evList(ev.slice(0,5));
  return out+`<details class="fd" ${calOpen?'open':''}><summary>${L('Calendario de lectura','Reading calendar')}</summary>${heat()}</details>`}
 function vQueue(){const q=qClean(),rest=S.books.filter(b=>b.status==='pendiente'&&!b.live&&!q.includes(b.id));
  return`${rest.length?`<select data-qadd style="width:100%;margin-top:12px">${opts(rest.map(b=>[b.id,b.title]),'',L('+ Agregar un pendiente','+ Add a pending book'))}</select>`:''}${q.map((id,i)=>{const b=book(id);return`<div class="qr" data-q="${id}"><span class="qh" aria-hidden="true">≡</span><button class="go" data-a="open" data-id="${id}"><span class="t">${i+1}. ${h(b.title)}</span><small>${h(b.author)}</small></button>${[['qtop','⇈',L('Leer a continuación','Read next'),!i],['qup','↑',L('Subir','Move up'),!i],['qdn','↓',L('Bajar','Move down'),i===q.length-1],['qdel','✕',L('Quitar de la cola','Remove from queue'),false]].map(([a,s,l,off])=>btn(a,s,id,'ic',`aria-label="${l}" title="${l}" ${off?'disabled style="opacity:.25"':''}`)).join('')}</div>`}).join('')||`<p class="mu" style="margin-top:12px">${L('Tu cola está vacía. Agrega libros pendientes para decidir qué leer después.','Your queue is empty. Add pending books to plan what to read next.')}</p>`}`}
@@ -557,11 +586,17 @@ Object.assign(act,{menu:id=>{menu3(id);const b=book(id),inq=qClean().includes(id
  rw:id=>{const r=S.rewards.find(x=>x.id===id);if(r)show(`<div class="mbig">${prMedal(r.k,++prn,rCol(r))}<h2>${h(r.n[lg()])}</h2><p class="mu">${prDate(r.date)} · ${rVal(r)}</p>${btn('replay','▶ '+L('Repetir animación','Replay animation'),id)}</div>`)}});
 document.addEventListener('change',e=>{const t=e.target;if('hs'in t.dataset){hs=t.value;render()}if('qadd'in t.dataset&&t.value)act.later(t.value)});
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.fd'))calOpen=e.target.open},true);
-document.addEventListener('pointerdown',e=>{const row=e.target.closest?.('.qh')?.parentElement;if(!row)return;e.preventDefault();
- const mv=v=>{const o=document.elementFromPoint(v.clientX,v.clientY)?.closest('[data-q]');if(!o||o===row)return;if(row.compareDocumentPosition(o)&4)row.before(o);else row.after(o)};
- const end=v=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(v.type==='pointercancel')return render();S.queue=[...m.querySelectorAll('[data-q]')].map(x=>x.dataset.q);commit()};
- addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
-const parse3=parse;parse=text=>{const out=parse3(text),a=JSON.parse(text).queue;out.queue=Array.isArray(a)?a.filter(x=>typeof x==='string'):[];return out};
+/* arrastre: el DOM no se reordena hasta soltar */
+document.addEventListener('pointerdown',e=>{const row=e.target.closest?.('.qh')?.parentElement;if(!row||!e.isPrimary||e.button)return;e.preventDefault();
+ const id=e.pointerId,y0=e.pageY,w=innerWidth;let y=e.clientY,to=null,raf;
+ const others=()=>[...m.querySelectorAll('[data-q]')].filter(x=>x!==row),mark=()=>others().forEach(x=>x.style.boxShadow='');
+ const paint=()=>{const o=others();to=o.filter(x=>{const r=x.getBoundingClientRect();return r.top+r.height/2<y}).length;mark();row.style.transform=`translateY(${y+scrollY-y0}px)`;if(o.length)(o[to]||o.at(-1)).style.boxShadow=`0 ${to<o.length?'':'-'}3px 0 var(--ac) inset`};
+ const tick=()=>{if(!row.isConnected)return stop(false);const d=y<90?-10:y>innerHeight-110?10:0;if(d){scrollBy(0,d);paint()}raf=requestAnimationFrame(tick)};
+ const stop=ok=>{cancelAnimationFrame(raf);for(const[n,f]of ls)removeEventListener(n,f);mark();row.style.transform=row.style.zIndex='';
+  if(!ok||to===null||!row.isConnected)return;const q=qClean(),rest=q.filter(x=>x!==row.dataset.q);rest.splice(to,0,row.dataset.q);if(rest.join()!==q.join()){S.queue=rest;commit()}};
+ const ls=[['pointermove',v=>{if(v.pointerId!==id)return;y=v.clientY;paint()}],['pointerup',v=>{if(v.pointerId!==id)return;y=v.clientY;if(to!==null)paint();stop(true)}],['pointercancel',v=>{if(v.pointerId===id)stop(false)}],['keydown',v=>{if(v.key==='Escape')stop(false)}],['resize',()=>{if(innerWidth!==w)stop(false)}],['blur',()=>stop(false)]];
+ for(const[n,f]of ls)addEventListener(n,f);row.style.zIndex=3;raf=requestAnimationFrame(tick)});
+const parse3=parse;parse=text=>{const out=parse3(text),a=JSON.parse(text).queue;for(const b of out.books){const p=JSON.parse(text).books.find(x=>x.id===b.id)?.mp?.page;if(b.mp&&Number.isFinite(p))b.mp.page=num(p)}out.queue=Array.isArray(a)?a.filter(x=>typeof x==='string'):[];return out};
 const merge3=merge;merge=d=>{const map=new Map(d.books.map(b=>[b.id,(S.books.find(x=>x.id===b.id||key(x)===key(b))||b).id])),q=[...(S.queue||[]),...(d.queue||[]).map(id=>map.get(id)).filter(Boolean)];merge3(d);S.queue=[...new Set(q)]};
 const newDay=()=>{if(today()!==day0&&tab==='home'&&!document.querySelector('dialog[open]'))render()};
 setInterval(newDay,30000);document.addEventListener('visibilitychange',newDay);
