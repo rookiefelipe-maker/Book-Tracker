@@ -112,9 +112,11 @@ dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:12px;padding:1
 @keyframes wkbu{15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
 .wk.off *,.wk.off :before,.wk.off :after,body:has(dialog[open]) .wk *,body:has(dialog[open]) .wk :after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.wk *,.wk :after{animation:none!important}.wkd .ig:after,.fl i,.fl u,.wkd .gy{display:none}}
+.tmr{display:flex;align-items:center;gap:8px;font-size:20px;font-variant-numeric:tabular-nums}.tmr i{width:9px;height:9px;border-radius:50%;background:var(--ac)}
+#ok{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;translate:-50%;width:max-content;max-width:90vw;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:var(--tx);color:var(--bg);z-index:9;pointer-events:none}#ok:empty{display:none}#toast:not([hidden])~#ok{bottom:calc(150px + env(safe-area-inset-bottom))}
 </style></head><body>
 <header><div class="top"><h1 id="h1">My Library</h1><button class="ic" id="find" aria-label="Buscar"></button><button class="ic" id="add" aria-label="Agregar libro"></button></div><input id="q" type="search" placeholder="Buscar título, autor o género..." aria-label="Buscar" hidden></header>
-<main id="m"></main><nav id="nav"></nav><dialog id="dg"></dialog><button id="toast" hidden></button>
+<main id="m"></main><nav id="nav"></nav><dialog id="dg"></dialog><button id="toast" hidden></button><div id="ok" role="status"></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script>
 'use strict';
@@ -184,7 +186,7 @@ ${S.groups.length?`<h2>${L('Grupos','Groups')}</h2><div class="row">`+S.groups.m
 <div class="row"><h2>${L('Sesiones','Sessions')}</h2><button class="fx" data-a="sform" ${i}>${L('Añadir manual','Add manually')}</button></div>${sess(id).map(s=>`<div class="item"><span>${s.date}${s.from?', '+hm(s.from)+' – '+hm(s.to):''}<br><small>${s.min?dur(s.min)+', ':''}${s.page!=null?L('pág. ','p. ')+s.page:s.pct+'%'}</small></span><span><button data-a="sform" ${i} data-s="${s.id}">${L('Editar','Edit')}</button> <button data-a="sdel" data-id="${s.id}">${L('Eliminar','Delete')}</button></span></div>`).join('')||`<p class="mu">${L('Aún no hay sesiones.','No sessions yet.')}</p>`}`)}
 
 function progressForm(b,s,isSession,to){const mins=to?Math.min(1440,Math.max(1,Math.round((to-b.live)/60000))):s?.min||'',day=to?new Date(b.live).toLocaleDateString('sv'):s?.date||today(),prev=prog(b);const unit=s?(s.page!=null?'page':'pct'):b.pages?'page':'pct';
-show(`<h2>${isSession?L('Sesión','Session'):L('Progreso','Progress')}: ${h(b.title)}</h2><form data-form="${isSession?'session':'progress'}" data-id="${b.id}" data-s="${s?.id||''}" data-to="${to||''}">${to?`<p class="mu">${hm(b.live)} – ${hm(to)}. ${L('Ibas en','You were at')} ${b.pages?L('la página ','page ')+Math.round(prev*b.pages/100):prev+'%'}.</p>`:''}<div class="row">${isSession?`<label>${L('Fecha','Date')}<input type="date" name="date" required max="${today()}" value="${day}"></label><label>${L('Minutos (opcional)','Minutes (optional)')}<input type="number" name="min" min="0" max="1440" value="${mins}"></label>`:''}</div><div class="row"><label>${L('Medir en','Measure in')}<select name="unit">${opts([['page',L('Página','Page')],['pct',L('Porcentaje','Percentage')]],unit)}</select></label><label>${L('Alcanzado','Reached')}<input type="number" name="val" min="0" required value="${s?(s.page??s.pct):''}"></label><label>${L('Total de páginas','Total pages')}<input type="number" name="pages" min="1" value="${b.pages||''}"></label></div><button class="p">${L('Guardar','Save')}</button> <button type="button" data-a="open" data-id="${b.id}">${L('Cancelar','Cancel')}</button> ${to?`<button type="button" data-a="drop" data-id="${b.id}">${L('Descartar sesión','Discard session')}</button>`:''}</form>`)}
+show(`<h2>${isSession?L('Sesión','Session'):L('Progreso','Progress')}: ${h(b.title)}</h2><form data-form="${isSession?'session':'progress'}" data-id="${b.id}" data-s="${s?.id||''}" data-to="${to||''}" data-live="${to?b.live:''}">${to?`<p class="mu">${hm(b.live)} – ${hm(to)}. ${L('Ibas en','You were at')} ${b.pages?L('la página ','page ')+Math.round(prev*b.pages/100):prev+'%'}.</p>`:''}<div class="row">${isSession?`<label>${L('Fecha','Date')}<input type="date" name="date" required max="${today()}" value="${day}"></label><label>${L('Minutos (opcional)','Minutes (optional)')}<input type="number" name="min" min="0" max="1440" value="${mins}"></label>`:''}</div><div class="row"><label>${L('Medir en','Measure in')}<select name="unit">${opts([['page',L('Página','Page')],['pct',L('Porcentaje','Percentage')]],unit)}</select></label><label>${L('Alcanzado','Reached')}<input type="number" name="val" min="0" required value="${s?(s.page??s.pct):''}"></label><label>${L('Total de páginas','Total pages')}<input type="number" name="pages" min="1" value="${b.pages||''}"></label></div><button class="p">${L('Guardar','Save')}</button> <button type="button" data-a="open" data-id="${b.id}">${L('Cancelar','Cancel')}</button> ${to?`<button type="button" data-a="drop" data-id="${b.id}">${L('Descartar sesión','Discard session')}</button>`:''}</form>`)}
 
 let draft;
 function form(b){draft=b;const f=(n,t,x='')=>`<label>${t}<input name="${n}" value="${h(b[n]||'')}" ${x}></label>`;
@@ -218,6 +220,7 @@ function setStatus(b,v){b.status=v;if(v==='leyendo'){b.start||=today();b.end=''}
 function sync(b,date){const p=prog(b);if(p>=100){if(b.status!=='terminado'){b.status='terminado';b.end=date}}else if(b.status==='terminado'){b.status='leyendo';b.end=''}else if(b.status!=='leyendo'&&p>0){b.status='leyendo'}if(p>0)b.start||=date}
 async function commit(id){await save();render();id?detail(id):dg.close()}
 
+const begin=id=>{const b=book(id),o=S.books.find(x=>x.live);if(o){if(o.id!==id)alert(L('Ya hay una sesión en curso: ','There is already a session in progress: ')+o.title);return false}b.live=Date.now();if(b.status!=='terminado'){b.status='leyendo';b.start||=today()}return true};
 const act={
 tab:id=>{tab=id;group='';if(id!=='lib')q.value='';render();scrollTo(0,0)},
 open:detail,close:()=>dg.close(),month:n=>{mon=new Date(mon.getFullYear(),mon.getMonth()+ +n,1);render()},
@@ -231,7 +234,7 @@ fav:id=>{const b=book(id);b.fav=!b.fav;commit(id)},
 rate:(id,e,el)=>{const r=el.firstElementChild.getBoundingClientRect(),b=book(id);let v=e.detail?Math.ceil(Math.min(1,Math.max(.05,(e.clientX-r.left)/r.width))*10)/2:(b.rating+.5)%5.5;b.rating=v===b.rating?0:v;commit(id)},
 sform:(id,e,el)=>progressForm(book(id),S.sessions.find(s=>s.id===el.dataset.s),true),
 pform:id=>progressForm(book(id)),
-start:id=>{const b=book(id),o=S.books.find(x=>x.live);if(o)return alert(L('Ya hay una sesión en curso: ','There is already a session in progress: ')+o.title);b.live=Date.now();if(b.status!=='terminado'){b.status='leyendo';b.start||=today()}commit(id)},
+start:id=>{if(begin(id))commit(id)},
 stop:id=>progressForm(book(id),null,true,Date.now()),
 drop:id=>{if(!confirm(L('¿Descartar la sesión en curso?','Discard the session in progress?')))return;book(id).live=0;commit(id)},
 sdel:id=>{const s=S.sessions.find(x=>x.id===id);if(!confirm(L('¿Eliminar esta sesión?','Delete this session?')))return;S.sessions=S.sessions.filter(x=>x!==s);const b=book(s.bookId);if(b.status==='terminado'&&prog(b)<100){b.status='leyendo';b.end=''}commit(b.id)},
@@ -265,12 +268,14 @@ if(b.start&&b.end&&b.end<b.start){btn.disabled=false;return alert(L('La fecha de
 if(S.books.some(x=>x.id!==b.id&&key(x)===key(b))&&!confirm(L('Ya tienes un libro igual. ¿Guardarlo de todos modos?','You already have this book. Save it anyway?'))){btn.disabled=false;return}
 if(b.end){if(b.end!==old?.end){b.status='terminado';b.mp={date:b.end,pct:100,at:Date.now()}}}else if(old?.end&&b.status==='terminado'){b.status='leyendo';b.mp=null}else if(b.start&&b.status==='pendiente')b.status='leyendo';
 if(old)Object.assign(old,b);else S.books.push(b);commit(b.id)}
-else{const b=book(f.dataset.id),val=num(v.val),page=v.unit==='page';const pages=v.pages?num(v.pages):b.pages;
+else{if(f.dataset.done)return;const b=book(f.dataset.id);
+if(f.dataset.to&&b?.live!==+f.dataset.live){dg.close();render();return alert(L('Esta sesión ya se había cerrado.','This session had already been closed.'))}
+const val=num(v.val),page=v.unit==='page';const pages=v.pages?num(v.pages):b.pages;
 if(page&&!pages)return alert(L('Indica el total de páginas.','Enter the total number of pages.'));
 if(val>(page?pages:100))return alert(L('El valor supera el total.','The value is higher than the total.'));
-b.pages=pages;const pct=page?Math.round(val/b.pages*100):val;
+f.dataset.done=1;b.pages=pages;const pct=page?Math.round(val/b.pages*100):val;
 if(f.dataset.form==='session'){let s=S.sessions.find(x=>x.id===f.dataset.s);if(!s)S.sessions.push(s={id:uid(),bookId:b.id,at:Date.now(),base:prBase(b)});Object.assign(s,{date:v.date,min:num(v.min,1440),page:page?val:null,pct});if(f.dataset.to){s.from=b.live;s.to=+f.dataset.to;b.live=0}sync(b,v.date)}else{b.mp={date:today(),pct,at:Date.now(),...(page&&{page:val})};sync(b,today())}
-commit(b.id)}});
+commit(f.dataset.feed?undefined:b.id)}});
 $('#find').onclick=()=>{act.tab('lib');q.focus()};
 $('#add').onclick=()=>form(newBook());
 q.oninput=()=>{tab='lib';render()};
@@ -592,7 +597,7 @@ function vFeed(){const t=day0=today();prCompute();
  const change=!live&&rd.length>1?`<label class="chg">${L('Cambiar','Change')}${svg(IC.down)}<select data-hs aria-label="${L('Cambiar libro','Change book')}">${opts(rd.map(x=>[x.id,x.title]),b.id)}</select></label>`:'';
  out+=`<section class="now"><div class="fhd"><small>${live?L('Sesión en curso','Session in progress'):L('Leyendo actualmente','Currently reading')}</small>${b?change:''}</div>`;
  if(b){const p=prog(b),pg=exactPage(b);
-  out+=`<div class="nb"><button class="open" data-a="open" data-id="${b.id}">${cover(b)}</button><div><strong>${h(b.title)}</strong><span class="mu">${h(b.author)}</span><em>${p}%</em>${bar(p)}<span class="mu">${pg!=null?(b.pages?nf(pg)+L(' de ',' of ')+nf(b.pages)+L(' páginas',' pages'):L('Página ','Page ')+nf(pg)):b.pages?nf(b.pages)+L(' páginas en total',' pages total'):''}</span>${live?`<span class="mu">${L('Desde las ','Since ')}${hm(b.live)}</span>`:''}</div></div>`+btn(live?'stop':'start',svg(IC.play)+' '+(live?L('Finalizar sesión','Finish session'):L('Iniciar sesión','Start session')),b.id,'p wide')}
+  out+=`<div class="nb"><button class="open" data-a="open" data-id="${b.id}">${cover(b)}</button><div><strong><button class="open" data-a="open" data-id="${b.id}">${h(b.title)}</button></strong><span class="mu">${h(b.author)}</span><em>${p}%</em>${bar(p)}<span class="mu">${pg!=null?(b.pages?nf(pg)+L(' de ',' of ')+nf(b.pages)+L(' páginas',' pages'):L('Página ','Page ')+nf(pg)):b.pages?nf(b.pages)+L(' páginas en total',' pages total'):''}</span>${live?`<span class="tmr"><i aria-hidden="true"></i><b role="timer" data-since="${b.live}">${clock(b.live)}</b></span><span class="mu">${L('Desde las ','Since ')}${hm(b.live)}</span>`:''}</div></div>`+btn(live?'fstop':'fstart',svg(IC.play)+' '+(live?L('Finalizar sesión','Finish session'):L('Iniciar sesión','Start session')),b.id,'p wide')}
  else out+=`<p class="mu">${L('No tienes lecturas en curso.','No books in progress.')}</p>`+(S.books.length?btn('tab',L('Ir a la biblioteca','Go to library'),'lib'):btn('fadd',L('Agregar un libro','Add a book')));
  out+='</section>'+head(L('Mis metas','My goals'),btn('fgoals',L('Ver todas','See all'),'','lk'))+(goals.length?`<div class="gg" style="grid-template-columns:repeat(${goals.length},minmax(0,1fr))">${goals.map(ring).join('')}</div>`:btn('gform','+ '+L('Crear una meta','Create a goal')));
  const n=book(qClean()[0]);
@@ -637,6 +642,17 @@ act.wday=d=>{act.day(d);prCompute();const ev=prEv.filter(e=>e.s.date===d),t=toda
  if(!ev.length)return;const items=[...dg.querySelectorAll('.item')].slice(-ev.length);
  S.sessions.filter(s=>s.date===d).forEach((s,i)=>{const e=ev.find(x=>x.s===s);if(e?.pages)items[i].querySelector('small').textContent+=' · +'+e.pages+L(' págs. leídas',' pages read')});
  items[0].insertAdjacentHTML('beforebegin',rows([[L('Sesiones','Sessions'),ev.length],[L('Tiempo','Time'),mins?dur(mins):'–'],[L('Páginas leídas','Pages read'),known?pages:'–']]))};
+/* sesión desde la tarjeta del Feed: sin abrir la ficha */
+const clock=t=>{const n=Math.max(0,Math.floor((Date.now()-t)/1000));return[n/3600,n/60%60,n%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
+const tick=()=>m.querySelectorAll('[data-since]').forEach(e=>e.textContent=clock(+e.dataset.since));
+setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
+let okT;
+function okToast(t){const e=$('#ok');e.innerHTML=svg('M5 12l5 5L20 6')+h(t);clearTimeout(okT);okT=setTimeout(()=>e.textContent='',2500)}
+Object.assign(act,{
+ fstart:async id=>{if(!begin(id))return;const ok=await save();render();if(ok)okToast(L('Sesión iniciada','Session started'))},
+ fstop:id=>{const b=book(id);if(!b?.live)return;const d=Date.now()-b.live;if(d>=0&&d<800)return;/* segundo toque del inicio */
+  act.stop(id);const f=dg.querySelector('form');f.dataset.feed=1;f.querySelector('[data-a=open]').dataset.a='close';f.querySelector('[data-a=drop]').dataset.a='fdrop'},
+ fdrop:id=>{if(!confirm(L('¿Descartar la sesión en curso?','Discard the session in progress?')))return;book(id).live=0;commit()}});
 /* encendido: solo cuando una sesión nueva registrada desde el Feed es la primera de hoy */
 let wkArm=null,wkPend='',wkSeen='';try{wkSeen=localStorage.getItem('mylib-lit')||''}catch{}
 const wkHas=d=>S.sessions.some(s=>s.date===d&&book(s.bookId));
