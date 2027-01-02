@@ -153,6 +153,13 @@ body.foc:not(.foc-in)>header,body.foc:not(.foc-in)>main,body.foc:not(.foc-in)>na
 .fl .fa{animation:wkfa var(--t) ease-in-out var(--d) infinite}.fl .ey{transform-box:fill-box;transform-origin:center;animation:wkbl calc(var(--t)*2.3) var(--d) infinite}.fl .pu{animation:wkpu calc(var(--t)*3.7) ease-in-out var(--d) infinite}
 @keyframes wkfa{0%,100%{transform:none}22%{transform:translate(-.8%,-1.2%)}48%{transform:translate(0,.6%)}74%{transform:translate(.9%,-.9%)}}
 @keyframes wkbl{0%,92%,100%{transform:none}95%{transform:scaleY(.08)}}@keyframes wkpu{0%,30%,100%{transform:none}38%,55%{transform:translate(-.8px,.2px)}65%,85%{transform:translate(.7px,-.4px)}}
+.ut [data-a=sub]{min-width:0;font-size:13.5px;line-height:1.2}
+.mr-n{text-align:center;margin:14px 0}.mr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(min-width:520px){.mr{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:900px){.mr{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mr button{position:relative;aspect-ratio:2/3;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--card);min-width:0}
+.mr span{display:block;padding:8px;font-size:12px;color:var(--mu)}.mr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--card)}
+.mr-in{animation:mrin .25s ease}@keyframes mrin{from{opacity:0}}@media(prefers-reduced-motion:reduce){.mr-in{animation:none}}
+.mr-x{display:block;margin:20px auto}
 </style></head><body>
 <header><div class="top"><h1 id="h1">My Library</h1><button class="ic" id="find" aria-label="Buscar"></button><button class="ic" id="add" aria-label="Agregar libro"></button></div><input id="q" type="search" placeholder="Buscar título, autor o género..." aria-label="Buscar" hidden></header>
 <main id="m"></main><nav id="nav"></nav><dialog id="dg"></dialog><div id="toasts" role="status" aria-live="polite"></div><section id="focus" hidden></section>
@@ -447,9 +454,52 @@ const prRender=render;
 render=()=>{prRender();const lib=['lib','groups','favs'].includes(tab);
  if(lib)m.insertAdjacentHTML('afterbegin',sel('tab',[['lib',L('Libros','Books')],['groups',L('Grupos','Groups')],['favs',L('Favoritos','Favorites')]],tab));
  const st=tab==='stats';$('#find').style.display=$('#add').style.display=st?'none':'';
- if(st){prCompute();m.innerHTML=tabsU('sub',[['sum',L('Resumen','Overview')],['goals',L('Metas','Goals')],['medals',L('Medallas','Medals')]],sub)+'<div class="sx">'+(sub==='sum'?vSum():sub==='goals'?vGoals():vMedals())+'</div>';const c=m.querySelector('[data-now]'),x=m.querySelector('.hm');if(c)x.scrollLeft=c.offsetLeft-x.offsetLeft-x.clientWidth+20}
+ if(st){prCompute();m.innerHTML=tabsU('sub',[['sum',L('Resumen','Overview')],['goals',L('Metas','Goals')],['medals',L('Medallas','Medals')],['reads',L('Mis lecturas','My Reads')]],sub)+'<div class="sx">'+(sub==='sum'?vSum():sub==='goals'?vGoals():sub==='reads'?vReads():vMedals())+'</div>';const c=m.querySelector('[data-now]'),x=m.querySelector('.hm');if(c)x.scrollLeft=c.offsetLeft-x.offsetLeft-x.clientWidth+20}
  if(tab==='set')m.insertAdjacentHTML('beforeend','<h2>'+L('Celebraciones','Celebrations')+'</h2>'+[['anim',L('Animaciones','Animations')],['sound',L('Sonido','Sound')]].map(([k,t])=>`<p><button data-a="tog" data-id="${k}" class="${S.settings[k]!==false?'on':''}">${t}: ${S.settings[k]!==false?L('sí','on'):L('no','off')}</button></p>`).join(''))};
 Object.assign(act,{prx:id=>document.getElementById(id).close(),cm:v=>{cm=v;render()},bar:v=>{$('#binfo').textContent=v},tog:k=>{S.settings[k]=S.settings[k]===false;commit()},});
+// Mis lecturas: vista de solo lectura sobre S.books
+let mrMode='m',mrY=null,mrM=null,mrKey='',mrBusy=false;
+const mrValid=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&new Date(k+'T12:00').toLocaleDateString('sv')===k&&k<=today();
+function mrData(){const t=today(),ny=+t.slice(0,4),nm=+t.slice(5,7),y=Math.min(mrY??ny,ny),mo=Math.min(mrM??nm,y===ny?nm:12),
+ key=mrMode==='m'?y+'-'+String(mo).padStart(2,'0'):String(y),all=finished().filter(b=>mrValid(b.end));
+ return{ny,nm,y,mo,key,min:Math.min(ny-20,...all.map(b=>+b.end.slice(0,4))),
+ list:all.filter(b=>b.end.startsWith(key)).sort((a,b)=>b.end.localeCompare(a.end)||b.added-a.added),
+ label:mrMode==='m'?moName(key).replace(/^./,c=>c.toUpperCase())+' '+y:key}}
+const mrCount=n=>n+' '+(n===1?L('libro terminado','book finished'):L('libros terminados','books finished'));
+function vReads(){const d=mrData(),mm=mrMode==='m',fade=mrKey&&mrKey!==d.key&&S.settings.anim!==false?' mr-in':'';mrKey=d.key;
+ const first=d.y<=d.min&&(!mm||d.mo===1),end=d.y===d.ny&&(!mm||d.mo===d.nm);
+ const months=mm?`<select data-mr="m" aria-label="${L('Mes','Month')}">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===d.mo?' selected':''}${d.y===d.ny&&i+1>d.nm?' disabled':''}>${moName(d.y+'-'+String(i+1).padStart(2,'0'))}</option>`).join('')}</select>`:'';
+ return tabsU('mrmode',[['m',L('Mensual','Monthly')],['y',L('Anual','Yearly')]],mrMode).replace('class="ut"','class="ut sm"')+
+ `<div class="pb"><button data-a="mrmove" data-id="-1" ${first?'disabled':''} aria-label="${L('Anterior','Previous')}">‹</button>${months}<select data-mr="y" aria-label="${L('Año','Year')}">${opts(Array.from({length:d.ny-d.min+1},(_,i)=>d.ny-i),d.y)}</select><button data-a="mrmove" data-id="1" ${end?'disabled':''} aria-label="${L('Siguiente','Next')}">›</button></div>
+ <div class="${fade}" style="min-height:50vh">${d.list.length?`<p class="mu mr-n" aria-live="polite">${mrCount(d.list.length)}</p><div class="mr">${d.list.map(b=>`<button data-a="open" data-id="${b.id}" aria-label="${h(b.title)}"><span>${h(b.title)}</span>${b.cover?`<img src="${h(b.cover)}" alt="" loading="lazy" decoding="async">`:''}</button>`).join('')}</div><button class="p mr-x" data-a="mrexport" ${mrBusy?'disabled':''}>${L('Exportar como imagen','Export as image')}</button>`:empty(L('Sin libros terminados','No finished books'),L('Los que termines en este período aparecerán aquí.','Books you finish in this period will show up here.'))}</div>`}
+async function mrExport(){const d=mrData();if(mrBusy||!d.list.length)return;mrBusy=true;render();
+ const c=document.createElement('canvas');
+ try{const st=getComputedStyle(document.body),bg=st.backgroundColor,tx=st.color,font=st.fontFamily,mu=getComputedStyle(m.querySelector('.mr-n')||document.body).color;
+  const n=d.list.length,cols=n<=9?3:n<=24?4:n<=60?5:n<=120?6:8,W=1080,P=64,G=16,w=(W-2*P-(cols-1)*G)/cols,ch=w*1.5,top=290,
+  H=Math.ceil(top+Math.ceil(n/cols)*(ch+G)+P),k=Math.min(2,Math.sqrt(14e6/(W*H)),16000/H);
+  c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);x.fillStyle=bg;x.fillRect(0,0,W,H);x.textAlign='center';
+  const text=(t,y,size,color,weight=400)=>{x.fillStyle=color;x.font=`${weight} ${size}px ${font}`;x.fillText(t,W/2,y,W-2*P)};
+  text('My Library',100,36,mu,600);text(d.label,180,68,tx,700);text(mrCount(n),232,32,mu);
+  for(let i=0;i<n;i++){const b=d.list[i],row=Math.floor(i/cols),inRow=Math.min(cols,n-row*cols),
+   px=(W-inRow*w-(inRow-1)*G)/2+(i%cols)*(w+G),py=top+row*(ch+G);
+   let img=null;if(b.cover)try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
+    try{const r=await fetch(b.cover,{mode:'cors',signal:ac.signal});if(r.ok)img=await createImageBitmap(await r.blob())}finally{clearTimeout(to)}}catch{}
+   x.save();x.beginPath();x.roundRect?x.roundRect(px,py,w,ch,14):x.rect(px,py,w,ch);x.clip();
+   if(img){const z=Math.max(w/img.width,ch/img.height),sw=w/z,sh=ch/z;x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,px,py,w,ch);img.close()}
+   else{x.globalAlpha=.1;x.fillStyle=tx;x.fillRect(px,py,w,ch);x.globalAlpha=1;x.fillStyle=tx;x.font=`600 ${Math.max(12,w/11)}px ${font}`;
+    let line='',ly=py+ch*.4;for(const word of b.title.split(/\s+/)){const t=line?line+' '+word:word;if(line&&x.measureText(t).width>w-20){x.fillText(line,px+w/2,ly,w-20);line=word;ly+=w/8}else line=t}x.fillText(line,px+w/2,ly,w-20)}
+   x.restore()}
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob)throw Error('PNG');
+  const name=`my-library-${d.key}.png`,file=new File([blob],name,{type:'image/png'});
+  let done=false;if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});done=true}catch(e){if(e.name==='AbortError')return}
+  if(!done)download(name,blob,'image/png');
+  toast(done?L('Imagen compartida','Image shared'):L('Imagen descargada','Image downloaded'))
+ }catch(e){console.warn(e);uiInfo('danger',L('No se pudo exportar','Export failed'),L('Inténtalo de nuevo o prueba con un período más corto. Tus datos no cambiaron.','Try again or pick a shorter period. Your data was not changed.'))}
+ finally{c.width=c.height=0;mrBusy=false;render()}}
+Object.assign(act,{mrmode:v=>{mrMode=v;render()},mrexport:mrExport,mrmove:v=>{const d=mrData();if(mrMode==='y'){mrY=d.y+ +v}else{const t=new Date(d.y,d.mo-1+ +v,1);mrY=t.getFullYear();mrM=t.getMonth()+1}render()}});
+document.addEventListener('change',e=>{const f=e.target.dataset.mr;if(!f)return;const d=mrData();mrY=d.y;if(mrMode==='m')mrM=d.mo;if(f==='y')mrY=+e.target.value;else mrM=+e.target.value;render()});
+document.addEventListener('error',e=>{if(e.target.closest?.('.mr'))e.target.remove()},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='stats'&&sub==='reads')render()});
 Object.assign(act,{sub:v=>{sub=v;render();scrollTo(0,0)},per:d=>{rg.n=Math.min(0,(rg.n||0)+ +d);render()},mfil:v=>{mf=v;render()},
  gview:id=>{const g=S.goals.find(x=>x.id===id),i=gInfo(g),d=(S.rewards||[]).filter(r=>r.src===id).sort((a,b)=>b.date.localeCompare(a.date));show(`<h2>${gName(g)}</h2><progress max="100" value="${i.pc}" style="width:100%"></progress>${rows([[L('Progreso','Progress'),(gVal(g.m,i.v)||0)+' ('+i.pc+'%)'],[L('Objetivo','Target'),gVal(g.m,g.t)],[L('Faltan','Left'),gVal(g.m,Math.max(0,g.t-i.v))||0],[L('Inicio','Start'),prDate(g.from)],[L('Tiempo','Time'),i.left]])}<h4>${L('Historial de cumplimiento','Completion history')}</h4>${d.length?rows(d.map(r=>[prDate(r.date),h(r.n[lg()])])):'<p class="mu">–</p>'}<div class="row"><button data-a="gform" data-id="${id}">${L('Editar','Edit')}</button><button data-a="gdelx" data-id="${id}">${L('Eliminar','Delete')}</button></div>`)},
  gdelx:async id=>{if(!await uiDel(L('¿Eliminar esta meta?','Delete this goal?')))return;S.goals=S.goals.filter(g=>g.id!==id);if(dg.open)dg.close();commit()}});
