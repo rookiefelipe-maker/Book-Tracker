@@ -724,18 +724,20 @@ function focusSync(){const b=S.books.find(x=>x.live);
  const i=`data-id="${b.id}"`,hid=(n,v)=>`<input type="hidden" name="${n}" value="${v}">`;
  if(!b.stopped){fx.innerHTML=`<div class="fc"><p class="fck">${L('Sesión en curso','Session in progress')}</p>${cover(b)}<h2>${h(b.title)}</h2><p class="mu">${h(b.author)}</p><b class="fct" role="timer">${clock(elapsed(b))}</b><p class="mu">${L('Tiempo de lectura','Reading time')}</p>
 <button class="fcb" data-a="stop" ${i}>${svg('M7 7h10v10H7z')}${L('Finalizar sesión','Finish session')}</button><button class="fcl" data-a="drop" ${i}>${L('Descartar sesión','Discard session')}</button></div>`}
- else{fx.innerHTML=`<form class="fc" novalidate data-form="session" ${i} data-s="" data-to="${b.stopped}" data-live="${b.live}" data-start="${start}" data-left="${max-start}">${hid('date',new Date(b.live).toLocaleDateString('sv'))}${hid('min',Math.min(1440,Math.max(1,Math.round(elapsed(b)/60000))))}${hid('unit',byPage?'page':'pct')}${hid('val','')}
-<label for="fcr">${byPage?L('¿Cuántas páginas leíste?','How many pages did you read?'):L('¿Qué porcentaje del libro leíste?','What percentage of the book did you read?')}</label>
+ else{fx.innerHTML=`<form class="fc" novalidate data-form="session" ${i} data-s="" data-to="${b.stopped}" data-live="${b.live}" data-start="${start}" data-max="${max}">${hid('date',new Date(b.live).toLocaleDateString('sv'))}${hid('min',Math.min(1440,Math.max(1,Math.round(elapsed(b)/60000))))}${hid('unit',byPage?'page':'pct')}${hid('val','')}
+<label for="fcr">${byPage?L('¿En qué página quedaste?','What page did you stop on?'):L('¿En qué porcentaje quedaste?','What percentage did you reach?')}</label>
+<p class="mu">${byPage?L('Ibas en la página ','You were on page ')+start+L(' de ',' of ')+max:L('Ibas en el ','You were at ')+Math.floor(start)+'%'}</p>
 <input id="fcr" name="read" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-describedby="fce"><p class="fce" id="fce" role="alert"></p>
 <button class="p wide">${L('Guardar sesión','Save session')}</button><button type="button" class="fcl" data-a="resume" ${i}>${L('Continuar leyendo','Keep reading')}</button></form>`}
  fx.scrollTop=0}
-/* valida lo leído y deja en "val" la página (o %) alcanzada, que es lo que guarda el manejador de sesiones */
-function focusCheck(f,sending){const t=f.elements.read.value.trim(),n=+t,left=+f.dataset.left,page=f.elements.unit.value==='page';let err='';
- if(!t){if(sending)err=page?L('Escribe cuántas páginas leíste. Puede ser 0.','Enter how many pages you read. It can be 0.'):L('Escribe el porcentaje que leíste. Puede ser 0.','Enter the percentage you read. It can be 0.')}
+/* valida la página (o %) donde quedó; las páginas leídas las calcula prCompute como diferencia con el avance anterior */
+function focusCheck(f,sending){const t=f.elements.read.value.trim(),n=+t,max=+f.dataset.max,from=Math.floor(+f.dataset.start),page=f.elements.unit.value==='page';let err='';
+ if(!t){if(sending)err=page?L('Escribe en qué página quedaste.','Enter the page you stopped on.'):L('Escribe en qué porcentaje quedaste.','Enter the percentage you reached.')}
  else if(/^-\d/.test(t))err=L('No puede ser un número negativo.','It cannot be a negative number.');
  else if(!/^\d+$/.test(t))err=L('Usa un número entero, sin decimales.','Use a whole number, no decimals.');
- else if(n>left)err=!left?L('Ya estabas al final del libro: escribe 0.','You were already at the end: enter 0.'):page?L(left===1?'Solo queda 1 página.':'Solo quedan '+left+' páginas.',left===1?'Only 1 page left.':'Only '+left+' pages left.'):L('Solo queda '+left+'% del libro.','Only '+left+'% of the book is left.');
- const ok=!!t&&!err;f.elements.val.value=ok?+f.dataset.start+n:'';f.querySelector('.fce').textContent=err;f.elements.read.setAttribute('aria-invalid',!!err);return ok}
+ else if(n>max)err=page?L('El libro tiene '+max+' páginas.','The book has '+max+' pages.'):L('El máximo es 100%.','The maximum is 100%.');
+ else if(n<from&&(sending||t.length>=String(from).length))err=page?L('Ibas en la página '+from+': escribe esa o una posterior.','You were on page '+from+': enter that one or a later one.'):L('Ibas en el '+from+'%: escribe ese o uno mayor.','You were at '+from+'%: enter that or higher.');
+ const ok=!!t&&!err&&n>=from;f.elements.val.value=ok?n:'';f.querySelector('.fce').textContent=err;f.elements.read.setAttribute('aria-invalid',!!err);return ok}
 document.addEventListener('input',e=>{if(e.target.id==='fcr')focusCheck(e.target.form)});
 /* solo la llama "Iniciar sesión": el Feed sigue visible debajo y se vuelve a dibujar al terminar, ya tapado */
 function focusEnter(){const c=document.body.classList;fx.style.setProperty('--from',dg.open?.73:0);/* .73 = opacidad del fondo de un diálogo */
